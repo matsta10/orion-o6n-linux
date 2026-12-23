@@ -1,6 +1,6 @@
 # Proxmox VE: GPU and VPU in an LXC container
 
-The board runs Proxmox VE on the 7.3.6-cix3 kernel. llama.cpp and the VPU encoder run in an unprivileged Debian 13 container. The host loads `mali_kbase` and `amvx` (see `gpu/` and `vpu/`), and the container gets the device nodes.
+The board runs Proxmox VE with the [patched kernel](../kernel/). llama.cpp and the VPU encoder run in an unprivileged Debian 13 container. The host loads `mali_kbase` and `amvx` (see `gpu/` and `vpu/`), and the container gets the device nodes.
 
 ## Passthrough
 

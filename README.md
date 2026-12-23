@@ -1,8 +1,8 @@
 # Linux on the Radxa Orion O6N
 
-On my Orion O6N, the Mali-G720 beat all eight Cortex-A720 cores on a 15,000-token prompt. Qwen3.6-35B-A3B took **4 min 35 s on the GPU** and **20 min 14 s on the CPU**.
+I wanted to get my Orion O6N closer to mainline Linux and run llama.cpp on the Mali-G720. Radxa OS was getting dated, and the latest [Sky1 Linux](https://github.com/orgs/Sky1-Linux/repositories) updates I could find were from March 2026.
 
-I wanted to stay close to mainline Linux and see how far I could push the GPU. I built Linux 7.3.6 with CIX and Armbian patches, tested newer Mali drivers and [tuned llama.cpp](llama.cpp/).
+I found newer drivers and patches scattered across GitHub and the Radxa forums. These are the ones I got working together on Linux 7.3.6, along with my changes to llama.cpp and FFmpeg.
 
 > **Power:** Use a 12 V barrel-jack supply rated for at least 65 W. On a 30 W USB-C port my board reset under load without logging a thing. See [hardware.md](hardware.md).
 
@@ -12,9 +12,11 @@ I wanted to stay close to mainline Linux and see how far I could push the GPU. I
 
 ![Qwen3.6 prompt processing and generation in tokens/s. CPU 61.6 and 14.3, upstream Vulkan 13.49 and 11.10, patched Vulkan 75.58 and 16.58. MiniCPM5 gained 3.3× on prompts and 9% on generation over upstream Vulkan.](benchmarks/orion-benchmarks.svg)
 
-The CPU still won on a short prompt in `llama-server` (1.1 s vs 2.5 s). The [benchmark notes](benchmarks/) cover both server tests and the different builds and model files used in the chart.
+In `llama-server`, Qwen3.6-35B-A3B processed a 15,000-token prompt in **4 min 35 s on the GPU** and **20 min 14 s on eight Cortex-A720 cores**. The CPU was quicker on a short prompt (1.1 s vs 2.5 s).
 
-I got 16.6 tokens/s in `llama-bench`, about double the 8–9 tokens/s [Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw in a Vulkan chat session.
+For the chart I tested the same llama.cpp revision with and without the Mali patch. The [CPU figures](benchmarks/) came from an earlier build and a different Qwen model file.
+
+[Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. My `llama-bench` result was roughly double at 16.6 tokens/s.
 
 ### Hardware video
 
@@ -31,19 +33,20 @@ I compared CIX's FFmpeg 7.1.2 and stock driver with [patched FFmpeg master and a
 | HEVC decode, 1080p | 765 | 1,037 | **+36%** |
 | HEVC decode, 4K | 198 | 225 | **+14%** |
 
-For 4K HEVC to H.264, CIX managed 69 fps but added four extra lines to the picture. The patched setup managed **87 fps** at the right size, with no aborts in 30 runs.
+When transcoding 4K HEVC to H.264, CIX produced 3840×2164 video at 69 fps. The patched build kept the original 3840×2160 at **87 fps** and completed 30 runs without aborting.
 
 Allow about 10% variation on a busy host. [Encoder defaults and quality results](vpu/) differ between builds.
 
 ## My setup
 
-I run Proxmox VE on the 32 GB board. I ran the LLM and video tests in an unprivileged LXC with the GPU and VPU passed through.
+I run Proxmox VE on the 32 GB O6N (CIX P1). I ran the LLM and video tests in an unprivileged Debian 13 container.
 
 | Area | State |
 |---|---|
 | Boot | BIOS 1.3.3 in ACPI mode |
-| GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver. |
-| GPU clocks | devfreq works under kbase: 6 OPPs from 72 MHz to 1 GHz, pinned to `performance` |
+| Kernel | Mainline 7.3.6 with CIX's patch set and 15 Armbian patches |
+| GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver |
+| GPU clocks | 72 MHz to 1 GHz across six clock speeds, governor set to `performance` |
 | RAM | DDR 6400 in the BIOS. The LLM tests ran at the default memory speed |
 | Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
 | Audio | ALSA detects three I2S playback devices on `cix_sky1` |
@@ -54,7 +57,7 @@ I run Proxmox VE on the 32 GB board. I ran the LLM and video tests in an unprivi
 - **Don't unload the stock `amvx` module.** On my board `rmmod amvx` triggered a kernel oops and `panic_on_oops` rebooted the host. I could unload and reload it safely with the [guard patch](vpu/amvx-rmmod-guard.patch).
 - **Load one large model at a time.** GPU allocations don't count towards the LXC memory limit. Loading two models exhausted the host's RAM twice. I now run a [watchdog](proxmox/).
 - Rebuild the GPU and VPU modules after each kernel update. Neither uses DKMS.
-- For faster encoding I use [patched FFmpeg master and amvx](vpu/). CIX's FFmpeg only encodes correctly with the stock driver.
+- Use [patched FFmpeg master](vpu/) with the patched `amvx` driver. CIX's FFmpeg needs the stock driver for encoding.
 
 ### Driver notes
 
@@ -66,12 +69,12 @@ On ACPI boots the VPU driver loads before the SCMI performance domain is ready, 
 
 ## Quick start
 
-1. **BIOS.** [Check the power supply and BIOS settings](hardware.md).
-2. **Kernel.** Build the patched kernel with `kernel/config-7.3.6-cix4`, install the image and headers debs, and keep the old kernel in GRUB. Beware that `grub-reboot` never clears itself when `/boot` is on LVM. [kernel/](kernel/)
-3. **GPU.** Build kbase with the meta-cix patches and `gpu/kbase-7.3-fixes.patch`, install all three modules and `mali_csffw.bin`, blacklist panthor, pin devfreq to `performance`. [gpu/](gpu/)
-4. **Container.** Pass `/dev/mali0`, `/dev/dma_heap/system`, `/dev/video0` and `/dev/video1` through to the LXC. [proxmox/](proxmox/)
-5. **llama.cpp.** Apply `llama.cpp/mali-g720.patch`, build with Vulkan, and always run with `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` pointing at the CIX driver. Check `test-backend-ops` counts after any change. [llama.cpp/](llama.cpp/)
-6. **VPU.** Copy the firmware and build amvx and FFmpeg master with the patches in this repo. [vpu/](vpu/)
+1. [Set the BIOS to ACPI mode](hardware.md).
+2. [Build the kernel](kernel/) with `kernel/config-7.3.6-cix4`. Install the image and headers, and keep the old kernel in GRUB. If `/boot` is on LVM, check the [GRUB fallback notes](kernel/#grub-on-lvm-grub-reboot-doesnt-fall-back) before rebooting.
+3. [Install the GPU driver](gpu/) and firmware on the host. Blacklist Panthor and set the GPU governor to `performance`.
+4. [Build the patched VPU driver](vpu/) and install its firmware on the host.
+5. [Pass the GPU and VPU devices through to the container](proxmox/) and set up the memory watchdog.
+6. [Build llama.cpp with Vulkan](llama.cpp/) and [build FFmpeg with the video patches](vpu/) in the container. Set `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` for the CIX driver and check the `test-backend-ops` pass counts.
 
 ## Firmware and userspace drivers
 
@@ -82,11 +85,11 @@ You'll need to download these separately.
 
 ## Upstream
 
-**llama.cpp** merged [my Vulkan optimisation for Mali](https://github.com/ggml-org/llama.cpp/pull/33704). I also [reported an 8-bit storage bug](https://github.com/ggml-org/llama.cpp/issues/35219) on Adreno. My [16-bit fix for `q1_0`](https://github.com/ggml-org/llama.cpp/pull/35220) is open. [wanghqc tested it on three Qualcomm devices](https://github.com/ggml-org/llama.cpp/pull/35220#issuecomment-7977641202).
+The llama.cpp maintainers [merged one of my Mali optimisations](https://github.com/ggml-org/llama.cpp/pull/33704). The [local patch](llama.cpp/) targets a November 2026 build. On newer revisions, drop the `mmvq_mode` change and rebase the rest.
 
-**VPU.** I [submitted the amvx unload fix](https://github.com/cixtech/cix_opensource__vpu_driver/pull/16) and [posted my test results](https://github.com/cixtech/cix_opensource__vpu_driver/issues/12#issuecomment-7992338716). I also [posted a stride fix](https://github.com/gonciarz/gentoo-radxa-orion-o6n/issues/3) for video widths that aren't multiples of 64 and [flagged it with CIX](https://github.com/cixtech/cix_opensource__vpu_driver/issues/13#issuecomment-7995905822).
+For the VPU, I [submitted the amvx unload fix](https://github.com/cixtech/cix_opensource__vpu_driver/pull/16) and [posted my test results](https://github.com/cixtech/cix_opensource__vpu_driver/issues/12#issuecomment-7992338716). I also [posted a stride fix](https://github.com/gonciarz/gentoo-radxa-orion-o6n/issues/3) for video widths that aren't multiples of 64 and [flagged it with CIX](https://github.com/cixtech/cix_opensource__vpu_driver/issues/13#issuecomment-7995905822).
 
-**FFmpeg.** I [asked CIX for the source](https://github.com/cixtech/cix_ffmpeg/issues/1) and prepared [four patches](vpu/ffmpeg-patches/) for submission.
+I [asked CIX for its FFmpeg 7.1.2 source](https://github.com/cixtech/cix_ffmpeg/issues/1) and prepared [four patches](vpu/ffmpeg-patches/) for submission.
 
 ## Credits
 
