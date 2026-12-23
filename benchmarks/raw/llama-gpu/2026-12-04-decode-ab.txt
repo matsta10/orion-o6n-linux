@@ -1,0 +1,44 @@
+# Decode A/B, 2026-12-04 (summary files from two runs). bench = llama-bench tg128; server = llama-server t/s with MTP (n-max 2, 64k d2t head), 3 prompts x 384 tokens, temp 0.
+# md5 = hash of the generated text, identical across all variants. pol = kbase power policy, pin = CPU pinning.
+## summary.txt
+base: bench tg128=16.14+/-0.10 | server tps=17.47 acc=75% md5=d5be4b40 each=17.20,17.38,17.82
+pr31156: bench tg128=15.88+/-0.07 | server tps=17.51 acc=75% md5=d5be4b40 each=17.24,17.42,17.86 | output identical tests[ MUL_MAT:2879/2879 MUL_MAT_ID:1290/1290 ADD:180/180]
+pr33288: bench tg128=16.17+/-0.04 | server tps=17.34 acc=75% md5=d5be4b40 each=17.09,17.22,17.71 | output identical tests[ MUL_MAT:2879/2879 MUL_MAT_ID:1290/1290 ADD:180/180]
+pr30196: bench tg128=16.27+/-0.02 | server tps=17.49 acc=75% md5=d5be4b40 each=17.21,17.42,17.83 | output identical 
+pr27781: bench tg128=16.31+/-0.06 | server tps=17.53 acc=75% md5=d5be4b40 each=17.35,17.43,17.81 | output identical 
+pr31750: bench tg128=16.31+/-0.01 | server tps=17.78 acc=75% md5=d5be4b40 each=17.54,17.71,18.10 | output identical 
+pr33379: bench tg128=16.33+/-0.01 | server tps=17.69 acc=75% md5=d5be4b40 each=17.50,17.50,18.06 | output identical 
+pr28058: bench tg128=16.23+/-0.01 | server tps=17.47 acc=75% md5=d5be4b40 each=17.29,17.34,17.79 | output identical 
+pr26651: bench tg128=16.25+/-0.08 | server tps=17.43 acc=75% md5=d5be4b40 each=17.17,17.32,17.79 | output identical 
+experts=8 batched-bench tg=12.69
+experts=7: bench tg128=13.35 ppl=6.1256
+experts=6: bench tg128=13.39 ppl=6.2648
+experts=8 (same 40 chunks): ppl=6.0348
+## summary2.txt
+[17:38] phase2 start
+ab1-base: server=17.58 [ 17.37 17.49 17.89 ] md5=d5be4b40
+ab1-pr31750: server=17.74 [ 17.55 17.67 18.01 ] md5=d5be4b40
+ab1-pr33379: server=17.75 [ 17.54 17.61 18.10 ] md5=d5be4b40
+ab1-combo: server=17.97 [ 17.74 17.90 18.27 ] md5=d5be4b40
+ab2-base: server=17.59 [ 17.38 17.49 17.90 ] md5=d5be4b40
+ab2-pr31750: server=17.77 [ 17.56 17.77 17.99 ] md5=d5be4b40
+ab2-pr33379: server=17.58 [ 17.33 17.50 17.90 ] md5=d5be4b40
+ab2-combo: server=17.79 [ 17.60 17.66 18.10 ] md5=d5be4b40
+ab3-base: server=17.47 [ 17.31 17.34 17.76 ] md5=d5be4b40
+ab3-pr31750: server=17.68 [ 17.43 17.62 17.99 ] md5=d5be4b40
+ab3-pr33379: server=17.54 [ 17.28 17.44 17.90 ] md5=d5be4b40
+ab3-combo: server=17.68 [ 17.46 17.58 18.01 ] md5=d5be4b40
+pol1-coarse_demand: bench=16.23 server=17.43 [ 17.21 17.31 17.77 ] md5=d5be4b40
+pol1-always_on: bench=15.89 server=17.50 [ 17.27 17.42 17.81 ] md5=d5be4b40
+pol2-coarse_demand: bench=16.17 server=17.43 [ 17.16 17.35 17.79 ] md5=d5be4b40
+pol2-always_on: bench=16.20 server=17.53 [ 17.26 17.45 17.87 ] md5=d5be4b40
+pol3-coarse_demand: bench=16.19 server=17.42 [ 17.18 17.35 17.73 ] md5=d5be4b40
+pol3-always_on: bench=16.18 server=17.49 [ 17.21 17.43 17.83 ] md5=d5be4b40
+pin1-none: server=17.47 [ 17.17 17.42 17.82 ] md5=d5be4b40
+pin1-big: server=17.51 [ 17.30 17.38 17.85 ] md5=d5be4b40
+pin2-none: server=17.45 [ 17.16 17.37 17.81 ] md5=d5be4b40
+pin2-big: server=17.60 [ 17.35 17.49 17.97 ] md5=d5be4b40
+pin3-none: server=17.54 [ 17.29 17.45 17.88 ] md5=d5be4b40
+pin3-big: server=17.59 [ 17.31 17.49 17.96 ] md5=d5be4b40
+[18:42] PHASE2 DONE, restored
+deploy-check: server=17.96 [ 17.69 17.91 18.28 ] md5=d5be4b40

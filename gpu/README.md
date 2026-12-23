@@ -60,7 +60,7 @@ Like the VPU module, this is not DKMS. Rebuild after every kernel change.
 
 ## The devfreq governor
 
-The lowest OPP is listed as 72 MHz but is really 350 MHz with 2 of the 10 cores enabled. OPPs from 350 MHz up use all 10. With the default governor a short benchmark can spend much of its time there: Qwen3-4B Q4_K_M ran prompt processing at 17.7 t/s idle-clocked against 41.9 at 1 GHz. `gpu-performance.service` pins the governor to `performance`. I haven't checked whether `simple_ondemand` ramps up properly on its own under kbase.
+The lowest OPP is listed as 72 MHz but is really 350 MHz with 2 of the 10 cores enabled. OPPs from 350 MHz up use all 10. With the default governor a short benchmark can spend much of its time there: Qwen3-4B Q4_K_M ran prompt processing at 17.7 t/s idle-clocked against 41.9 at 1 GHz. `gpu-performance.service` pins the governor to `performance`. I haven't checked whether `simple_ondemand` ramps up properly on its own under kbase. More GPU numbers are in [../benchmarks/](../benchmarks/README.md).
 
 ## Userspace in the container
 

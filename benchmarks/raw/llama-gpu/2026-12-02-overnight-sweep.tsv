@@ -1,0 +1,23 @@
+# Overnight env/patch sweep, 2026-12-02, Qwen3.6-35B-A3B Q4_0, coopmat off. 'tests' = test-backend-ops PASS check.
+time	name	tests	pp512	tg128	note
+02:08	baseline	PASS	72.69	13.28	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:13	nofusion	PASS	71.25	12.29	patch= env=GGML_VK_DISABLE_FUSION=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:18	nographopt	PASS	70.17	12.79	patch= env=GGML_VK_DISABLE_GRAPH_OPTIMIZE=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:23	nomultiadd	PASS	72.32	12.93	patch= env=GGML_VK_DISABLE_MULTI_ADD=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:27	noasync	PASS	73.18	13.22	patch= env=GGML_VK_DISABLE_ASYNC=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:32	nodot2	PASS	73.38	13.26	patch= env=GGML_VK_DISABLE_DOT2=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:37	forcestreamk	PASS	72.95	13.28	patch= env=GGML_VK_FORCE_STREAM_K=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:42	nostreamk	PASS	73.16	13.32	patch= env=GGML_VK_DISABLE_STREAM_K=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:46	nonarrow	PASS	72.51	13.36	patch= env=GGML_VK_DISABLE_NARROW_MUL_MAT=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:51	nodes50	PASS	73.17	13.33	patch= env=GGML_VK_MAX_NODES_PER_SUBMIT=50 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+02:56	nodes500	PASS	73.98	13.35	patch= env=GGML_VK_MAX_NODES_PER_SUBMIT=500 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+03:00	hostmem	PASS	73.05	13.29	patch= env=GGML_VK_PREFER_HOST_MEMORY=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+03:05	rmkq4	PASS	71.62	13.31	patch= env=GGML_VK_MALI_RM_KQ=4 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+03:10	threads4	PASS	73.25	13.23	patch= env= args=-p 512 -n 128 -r 2 -fa 1 -t 4 bin=/root/src/llama.cpp/build-vk/bin
+03:15	fa0	PASS	71.89	13.37	patch= env= args=-p 512 -n 128 -r 2 -fa 0 bin=/root/src/llama.cpp/build-vk/bin
+03:19	baseline_coopmat	PASS	120.24	13.34	patch= env=-u GGML_VK_DISABLE_COOPMAT args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+03:30	f16y	PASS	72.16	12.84	patch=f16y.py env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/overnight/src/f16y/build/bin
+03:42	cores10	PASS	73.08	13.25	patch=cores10.py env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/overnight/src/cores10/build/bin
+03:52	f16y_cores10	PASS	73.27	13.16	patch=f16y.py cores10.py env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/overnight/src/f16y_cores10/build/bin
+03:57	baseline_end	PASS	72.92	13.25	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+NO_CHANGE

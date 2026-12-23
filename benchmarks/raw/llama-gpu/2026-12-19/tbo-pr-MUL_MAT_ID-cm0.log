@@ -1,0 +1,3 @@
+### tbo-pr-MUL_MAT_ID-cm0 tree=llama-next-pr CM=0 ops=MUL_MAT_ID 
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: none
+  1699/1699 tests passed

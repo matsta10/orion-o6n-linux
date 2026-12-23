@@ -1,0 +1,7 @@
+### qw-new tree=llama-next commit=53e4a1aa6 CM=0 XENV= 11:47:54
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |       8 |   1 |           pp512 |         13.49 +/- 0.09 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |       8 |   1 |           tg128 |         11.10 +/- 0.00 |
+build: 53e4a1aa6 (13504)
+(depth run cut: master pp too slow)

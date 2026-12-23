@@ -1,0 +1,10 @@
+### mc-new tree=llama-next commit=53e4a1aa6 CM=0 XENV= 11:13:59
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |   1 |           pp512 |         30.03 +/- 0.34 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |   1 |           tg128 |         18.27 +/- 0.12 |
+build: 53e4a1aa6 (13504)
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |   1 |  pp1024 @ d8192 |         16.96 +/- 0.00 |
+build: 53e4a1aa6 (13504)

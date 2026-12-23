@@ -1,0 +1,47 @@
+# INVALID. Coopmat-on sweep, 2026-12-02. The PASS column came from grepping 'tests passed', which test-backend-ops prints even when tests fail.
+# Run by hand, MUL_MAT had 15-32 and MUL_MAT_ID about 459 failures. The ~120 t/s pp512 here is fast garbage. Kept as a record only.
+time	name	tests	pp512	tg128	note
+10:17	baseline	PASS	119.84	13.27	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:22	noint	PASS	119.97	13.23	patch= env=GGML_VK_DISABLE_INTEGER_DOT_PRODUCT=1 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:27	int_wmiter2	PASS	120.02	13.27	patch= env=GGML_VK_MALI_MMQ_INT=256,64,64,32,16,16,2,2,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:31	int_wg128	PASS	119.95	13.28	patch= env=GGML_VK_MALI_MMQ_INT=128,64,64,32,32,16,1,2,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:36	int_bk16	PASS	121.82	13.35	patch= env=GGML_VK_MALI_MMQ_INT=256,64,64,16,16,16,1,2,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:41	int_tm4	PASS	121.83	13.31	patch= env=GGML_VK_MALI_MMQ_INT=256,64,64,32,16,16,1,4,1,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:45	id_tm4	PASS	120.62	13.34	patch= env=GGML_VK_MALI_MMQID_INT=128,128,16,32,16,16,1,4,1,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:50	id_bk16	PASS	121.33	13.36	patch= env=GGML_VK_MALI_MMQID_INT=128,128,16,16,16,16,1,2,1,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:55	id_64x32	PASS	121.39	13.33	patch= env=GGML_VK_MALI_MMQID_INT=128,64,32,32,16,16,1,2,1,1,16 GGML_VK_MALI_ID_BM=64 GGML_VK_MALI_ID_BN=32 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+10:59	id_wmiter2	PASS	120.93	13.36	patch= env=GGML_VK_MALI_MMQID_INT=128,128,16,32,16,16,2,2,1,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+11:04	baseline_end	PASS	121.18	13.31	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+NO_CHANGE
+11:40	baseline2	PASS	120.78	13.32	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+11:45	cm488_256	PASS	34.40	13.28	patch= env=GGML_VK_MALI_MMQ=256,64,64,32,16,16,2,4,8,8,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+11:50	cm488_128	PASS	44.42	13.37	patch= env=GGML_VK_MALI_MMQ=128,64,64,32,32,16,2,4,8,8,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+11:56	cm488_64	PASS	18.95	13.35	patch= env=GGML_VK_MALI_MMQ=64,64,64,32,32,32,2,4,8,8,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:02	cm1632_128	PASS	23.22	13.18	patch= env=GGML_VK_MALI_MMQ=128,64,64,32,16,32,2,16,32,32,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:08	cm1632_64	PASS	15.61	13.34	patch= env=GGML_VK_MALI_MMQ=64,64,64,32,32,32,2,16,32,32,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:14	cm488_256_id	PASS	34.38	13.29	patch= env=GGML_VK_MALI_MMQ=256,64,64,32,16,16,2,4,8,8,16 GGML_VK_MALI_MMQID=256,64,64,32,16,16,2,4,8,8,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:19	cm1632_128_id	PASS	23.18	13.33	patch= env=GGML_VK_MALI_MMQ=128,64,64,32,16,32,2,16,32,32,16 GGML_VK_MALI_MMQID=128,64,64,32,16,32,2,16,32,32,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:24	baseline2_end	PASS	120.01	13.29	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+NO_CHANGE
+12:31	baseline3	PASS	120.35	13.32	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:36	s221_bk16	PASS	63.93	13.35	patch= env=GGML_VK_MALI_MMQ=256,64,64,16,16,16,2,2,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:41	s222	PASS	121.64	13.33	patch= env=GGML_VK_MALI_MMQ=256,64,64,32,16,16,2,2,2,2,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:45	s241_128	PASS	121.13	13.26	patch= env=GGML_VK_MALI_MMQ=128,64,64,32,32,16,2,2,4,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:50	s421_128	PASS	123.59	13.30	patch= env=GGML_VK_MALI_MMQ=128,64,64,32,32,16,2,4,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:55	s441_64	PASS	88.32	13.27	patch= env=GGML_VK_MALI_MMQ=64,64,64,32,32,32,2,4,4,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+12:59	s221_wmi1	PASS	121.09	13.34	patch= env=GGML_VK_MALI_MMQ=256,64,64,32,16,16,1,2,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+13:04	s221_id_wmi1	PASS	120.95	13.30	patch= env=GGML_VK_MALI_MMQID=256,64,64,32,16,16,1,2,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+13:09	s221_id_bk16	PASS	120.23	13.20	patch= env=GGML_VK_MALI_MMQID=256,64,64,16,16,16,2,2,2,1,16 args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+13:14	baseline3_end	PASS	120.06	13.21	patch= env= args=-p 512 -n 128 -r 2 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+NO_CHANGE
+14:04	fa_base	PASS	40.24	-	patch= env= args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+14:13	fa_br8	PASS	69.11	-	patch= env=GGML_VK_MALI_FA_BR=8 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+14:23	fa_br4	PASS	56.97	-	patch= env=GGML_VK_MALI_FA_BR=4 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+14:33	fa_br8_bc64	PASS	56.48	-	patch= env=GGML_VK_MALI_FA_BR=8 GGML_VK_MALI_FA_BC=64 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+14:42	fa_br8_bc16	PASS	65.30	-	patch= env=GGML_VK_MALI_FA_BR=8 GGML_VK_MALI_FA_BC=16 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+14:53	fa_bc64	PASS	40.15	-	patch= env=GGML_VK_MALI_FA_BC=64 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+15:03	fa_br8_ds4	PASS	65.15	-	patch= env=GGML_VK_MALI_FA_BR=8 GGML_VK_MALI_FA_DS=4 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+15:13	fa_br8_ds16	PASS	51.70	-	patch= env=GGML_VK_MALI_FA_BR=8 GGML_VK_MALI_FA_DS=16 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+15:23	fa_br4_bc64	PASS	62.10	-	patch= env=GGML_VK_MALI_FA_BR=4 GGML_VK_MALI_FA_BC=64 args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+15:34	fa_base_end	PASS	40.47	-	patch= env= args=-p 1024 -n 0 -d 8192 -ub 1024 -r 1 -fa 1 bin=/root/src/llama.cpp/build-vk/bin
+DEPLOYED noint

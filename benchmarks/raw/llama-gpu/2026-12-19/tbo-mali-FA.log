@@ -1,0 +1,3 @@
+### tbo-mali-FA tree=llama-next-mali CM=0 ops=FLASH_ATTN_EXT -p hsk=(64|72|128|256),.*type_K=(f16|q8_0|q4_0)
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: none
+  2254/2254 tests passed

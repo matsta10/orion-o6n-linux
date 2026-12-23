@@ -1,0 +1,9 @@
+# GGML_VK_PERF_LOGGER output, Qwen3.6-35B-A3B Q4_0, pp512, 2026-12-01 20:52 UTC (before the GDN fix).
+# Trimmed to the GATED_DELTA_NET and FLASH_ATTN_EXT lines. The MUL_MAT/MUL_MAT_ID figures in this run are INVALID:
+# that build had the broken l_/s_ tiles that skipped work, so they are left out.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: none
+FLASH_ATTN_EXT dst(256,16,512,1),  q(256,512,16,1),  k(256,512,2,1),  v(256,512,2,1),  m(512,512,1,1): 10 x 10362.4 us = 103624 us (414.477 GFLOPS/s)
+GATED_DELTA_NET: 30 x 355700 us = 1.0671e+07 us
+FLASH_ATTN_EXT dst(256,16,512,1),  q(256,512,16,1),  k(256,512,2,1),  v(256,512,2,1),  m(512,512,1,1): 10 x 10342.3 us = 103423 us (415.281 GFLOPS/s)
+GATED_DELTA_NET: 30 x 354264 us = 1.06279e+07 us

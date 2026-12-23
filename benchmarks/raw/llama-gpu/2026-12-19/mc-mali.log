@@ -1,0 +1,10 @@
+### mc-mali tree=llama-next-mali commit=53e4a1aa6 CM=0 XENV= 12:31:17
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |   1 |           pp512 |         98.70 +/- 0.02 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |   1 |           tg128 |         19.85 +/- 0.05 |
+build: 53e4a1aa6 (13504)
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |   1 |  pp1024 @ d8192 |         27.55 +/- 0.00 |
+build: 53e4a1aa6 (13504)

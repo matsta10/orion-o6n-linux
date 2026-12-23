@@ -1,0 +1,7 @@
+### qw-pr tree=llama-next-pr commit=95629a7f5 CM=0 XENV= 12:00:06
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |       8 |   1 |           pp512 |         13.85 +/- 0.05 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |       8 |   1 |           tg128 |         10.96 +/- 0.02 |
+build: 95629a7f5 (13520)
+(depth run cut)

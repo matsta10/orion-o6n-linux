@@ -1,0 +1,7 @@
+### qw-mali-lm tree=llama-next-mali commit=53e4a1aa6 CM=0 XENV= 12:57:52
+| model                          |       size |     params | backend    | ngl | threads |  fa |         lm |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | ---------: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |       8 |   1 |       auto |           pp512 |         77.98 +/- 0.60 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |       8 |   1 |       none |           pp512 |         78.27 +/- 0.42 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |       8 |   1 |        dio |           pp512 |         78.40 +/- 0.25 |
+build: 53e4a1aa6 (13504)

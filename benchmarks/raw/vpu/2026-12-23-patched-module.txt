@@ -1,0 +1,65 @@
+# 2026-12-23, kernel 7.3.6-cix3, amvx with gonciarz's patches plus the rmmod guard, no devfreq (probe race), CT on the Orion.
+# Output of vpubench.sh (3 encode rounds, decode), debtest.sh, extras.sh and fmt.sh. Encode PSNR 9.3 = garbage.
+# Decode frames=0 / match_sw=no: decode to null worked, but the framemd5 (rawvideo) step segfaulted, so nothing was counted.
+ENC h264_1080p rc=0 wallfps=237.8 fps=0.0 dims=1920,1080 psnr_average:9.341444
+ENC hevc_1080p rc=0 wallfps=394.2 fps=0.0 dims=1920,1080 psnr_average:9.341451
+ENC h264_4k rc=0 wallfps=90.5 fps=103 dims=3840,2160 psnr_average:9.332714
+ENC hevc_4k rc=0 wallfps=102.5 fps=0.0 dims=3840,2160 psnr_average:9.335440
+ENC h264_1080p rc=0 wallfps=381.0 fps=0.0 dims=1920,1080 psnr_average:9.341444
+ENC hevc_1080p rc=0 wallfps=395.8 fps=0.0 dims=1920,1080 psnr_average:9.341451
+ENC h264_4k rc=0 wallfps=112.1 fps=0.0 dims=3840,2160 psnr_average:9.332714
+ENC hevc_4k rc=0 wallfps=99.9 fps=120 dims=3840,2160 psnr_average:9.335440
+ENC h264_1080p rc=0 wallfps=409.7 fps=0.0 dims=1920,1080 psnr_average:9.341444
+ENC hevc_1080p rc=0 wallfps=389.4 fps=0.0 dims=1920,1080 psnr_average:9.341451
+ENC h264_4k rc=0 wallfps=113.3 fps=0.0 dims=3840,2160 psnr_average:9.332714
+ENC hevc_4k rc=0 wallfps=101.6 fps=0.0 dims=3840,2160 psnr_average:9.335440
+DEC dec_h264_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_4k rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc_4k rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_854x480 rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc10_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_4k rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc_4k rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_854x480 rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc10_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_4k rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc_4k rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_h264_854x480 rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEC dec_hevc10_1080p rc=0 wallfps=0 fps=0.0 frames=0 match_sw=no
+DEB ENC h264 rc=0 frame=  120 
+DEB DEC h264 rc=0 frames=300 match_sw=yes 
+DEB ENC hevc rc=0 frame=  120 
+DEB DEC hevc rc=0 frames=300 match_sw=yes 
+DEB ENC h264 psnr: average:44.821691 dims=1920,1080
+DEB ENC hevc psnr: average:45.188474 dims=1920,1080
+CIX DEC h264 frame size: 0 bytes (1080=3110400 1084=3121920)
+1920x1080 1920x1084 
+DEB DEC hevc10 rc=0 frames=120 out: Stream #0:0: Video: rawvideo (NV12 / 0x3231564E), nv12(tv, progressive), 1920x1080 [SAR 1:1 DAR 16:9], q=2-31, 746496 kb/s, 30 fps, 30 tbn
+== /dev/video0 mvxdec
+OUT: 'H263' (H.263, compressed, dyn-resolution);'H264' (H.264, compressed, dyn-resolution);'HEVC' (HEVC, compressed, dyn-resolution);'MPG2' (MPEG-2 ES, compressed, dyn-resolution);'MPG4' (MPEG-4 Part 2 ES, compressed, dyn-resolution);'VP80' (VP8, compressed, dyn-resolution);'VP90' (VP9, compressed, dyn-resolution);'AV01' (AV1 OBU Stream, compressed, dyn-resolution);
+CAP: 'Y0A8' (YUV420 AFBC 8 bit);'Y0AA' (YUV420 AFBC 10 bit);'Y2A8' (YUV422 AFBC 8 bit);'Y2AA' (YUV422 AFBC 10 bit);'YXA8' (GREY AFBC 8 bit);'YXAA' (GREY AFBC 10 bit);'NM12' (Y/UV 4:2:0 (N-C));'NV12' (Y/UV 4:2:0);'YM12' (Planar YUV 4:2:0 (N-C));'YU12' (Planar YUV 4:2:0);'NM21' (Y/VU 4:2:0 (N-C));'NV21' (Y/VU 4:2:0);'M010' (YUV 4:2:0 P010 (Microsoft forma);'P010' (10-bit Y/UV 4:2:0);'YUYV' (YUYV 4:2:2);'UYVY' (UYVY 4:2:2);'Y210' (10-bit YUYV Packed);'RGB3' (24-bit RGB 8-8-8);'RGBM' (24-bit RGB 8-8-8 3PLANNER);'GREY' (8-bit Greyscale);'Y10L' (10-bit GREY 16BIT LSB 1PLANNER);
+== /dev/video1 mvxenc
+OUT: 'Y0A8' (YUV420 AFBC 8 bit);'Y0AA' (YUV420 AFBC 10 bit);'Y2A8' (YUV422 AFBC 8 bit);'Y2AA' (YUV422 AFBC 10 bit);'NM12' (Y/UV 4:2:0 (N-C));'NV12' (Y/UV 4:2:0);'YM12' (Planar YUV 4:2:0 (N-C));'YU12' (Planar YUV 4:2:0);'NM21' (Y/VU 4:2:0 (N-C));'NV21' (Y/VU 4:2:0);'M010' (YUV 4:2:0 P010 (Microsoft forma);'P010' (10-bit Y/UV 4:2:0);'YUYV' (YUYV 4:2:2);'UYVY' (UYVY 4:2:2);'Y210' (10-bit YUYV Packed);'BA24' (32-bit ARGB 8-8-8-8);'RGB4' (32-bit A/XRGB 8-8-8-8);'RA24' (32-bit ABGR 8-8-8-8);'AB24' (32-bit RGBA 8-8-8-8);'AR24' (32-bit BGRA 8-8-8-8);'BGR4' (32-bit BGRA/X 8-8-8-8);'RGBM' (24-bit RGB 8-8-8 3PLANNER);'GREY' (8-bit Greyscale);'Y10L' (10-bit GREY 16BIT LSB 1PLANNER);
+CAP: 'H264' (H.264, compressed, dyn-resolution);'HEVC' (HEVC, compressed, dyn-resolution);'VP80' (VP8, compressed, dyn-resolution);'VP90' (VP9, compressed, dyn-resolution);
+-- dec CAP try NV12 1920x1080:
+	Width/Height : 1920/1080 	Pixel Format : 'NV12' (Y/UV 4:2:0) 	Number of planes : 1 	Plane 0 : 	 Bytes per Line : 1920 	 Size Image : 3110400 
+-- enc OUT try NV12 1920x1080:
+	Width/Height : 1920/1080 	Pixel Format : 'NV12' (Y/UV 4:2:0) 	Number of planes : 1 	Plane 0 : 	 Bytes per Line : 1920 	 Size Image : 3110400 
+-- dec CAP try P010:
+	Pixel Format : 'P010' (10-bit Y/UV 4:2:0) 	Number of planes : 1 	 Size Image : 6220800 
+-- dec CAP get-fmt (default):
+	Width/Height : 64/64 	Pixel Format : 'Y0A8' (YUV420 AFBC 8 bit) 	Number of planes : 1 
+--dmesg:
+      1 [   99.886278] MVX session: ffff00008ac0c128 v4l2: Failed to stream off. dir=1.
+      1 [   96.406582] MVX session: ffff00020916c128 v4l2: Failed to stream off. dir=1.
+      1 [   93.317636] MVX session: ffff000477fe8128 v4l2: Failed to stream off. dir=1.
+      1 [  149.071380] MVX session: ffff0001e3910128 v4l2: Failed to stream off. dir=1.
+      1 [  147.945542] MVX session: ffff00009f658128 v4l2: Failed to stream off. dir=1.
+      1 [  143.257941] MVX session: ffff0003f375c128 v4l2: Failed to stream off. dir=1.
+      1 [  138.125706] MVX session: ffff0000adc00128 v4l2: Failed to stream off. dir=1.
+      1 [  134.610037] MVX session: ffff00009f6f8128 v4l2: Failed to stream off. dir=1.

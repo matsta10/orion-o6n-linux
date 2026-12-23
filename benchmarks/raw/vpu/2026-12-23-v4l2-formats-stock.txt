@@ -1,0 +1,15 @@
+# 2026-12-23, kernel 7.3.6-cix3, stock amvx module: output of fmt.sh (V4L2 formats and TRY_FMT results).
+== /dev/video0 mvxdec
+OUT: 'H263' (H.263, compressed, dyn-resolution);'H264' (H.264, compressed, dyn-resolution);'HEVC' (HEVC, compressed, dyn-resolution);'MPG2' (MPEG-2 ES, compressed, dyn-resolution);'MPG4' (MPEG-4 Part 2 ES, compressed, dyn-resolution);'VP80' (VP8, compressed, dyn-resolution);'VP90' (VP9, compressed, dyn-resolution);'AV01' (AV1 OBU Stream, compressed, dyn-resolution);
+CAP: 'Y0A8' (YUV420 AFBC 8 bit);'Y0AA' (YUV420 AFBC 10 bit);'Y2A8' (YUV422 AFBC 8 bit);'Y2AA' (YUV422 AFBC 10 bit);'YXA8' (GREY AFBC 8 bit);'YXAA' (GREY AFBC 10 bit);'NM12' (Y/UV 4:2:0 (N-C));'NV12' (Y/UV 4:2:0);'YM12' (Planar YUV 4:2:0 (N-C));'YU12' (Planar YUV 4:2:0);'NM21' (Y/VU 4:2:0 (N-C));'NV21' (Y/VU 4:2:0);'M010' (YUV 4:2:0 P010 (Microsoft forma);'P010' (10-bit Y/UV 4:2:0);'YUYV' (YUYV 4:2:2);'UYVY' (UYVY 4:2:2);'Y210' (10-bit YUYV Packed);'RGB3' (24-bit RGB 8-8-8);'RGBM' (24-bit RGB 8-8-8 3PLANNER);'GREY' (8-bit Greyscale);'Y10L' (10-bit GREY 16BIT LSB 1PLANNER);
+== /dev/video1 mvxenc
+OUT: 'Y0A8' (YUV420 AFBC 8 bit);'Y0AA' (YUV420 AFBC 10 bit);'Y2A8' (YUV422 AFBC 8 bit);'Y2AA' (YUV422 AFBC 10 bit);'NM12' (Y/UV 4:2:0 (N-C));'NV12' (Y/UV 4:2:0);'YM12' (Planar YUV 4:2:0 (N-C));'YU12' (Planar YUV 4:2:0);'NM21' (Y/VU 4:2:0 (N-C));'NV21' (Y/VU 4:2:0);'M010' (YUV 4:2:0 P010 (Microsoft forma);'P010' (10-bit Y/UV 4:2:0);'YUYV' (YUYV 4:2:2);'UYVY' (UYVY 4:2:2);'Y210' (10-bit YUYV Packed);'BA24' (32-bit ARGB 8-8-8-8);'RGB4' (32-bit A/XRGB 8-8-8-8);'RA24' (32-bit ABGR 8-8-8-8);'AB24' (32-bit RGBA 8-8-8-8);'AR24' (32-bit BGRA 8-8-8-8);'BGR4' (32-bit BGRA/X 8-8-8-8);'RGBM' (24-bit RGB 8-8-8 3PLANNER);'GREY' (8-bit Greyscale);'Y10L' (10-bit GREY 16BIT LSB 1PLANNER);
+CAP: 'H264' (H.264, compressed, dyn-resolution);'HEVC' (HEVC, compressed, dyn-resolution);'VP80' (VP8, compressed, dyn-resolution);'VP90' (VP9, compressed, dyn-resolution);
+-- dec CAP try NV12 1920x1080:
+	Width/Height : 64/64 	Pixel Format : 'NV12' (Y/UV 4:2:0) 	Number of planes : 2 	Plane 0 : 	 Bytes per Line : 64 	 Size Image : 4096 	Plane 1 : 	 Bytes per Line : 64 	 Size Image : 2048 
+-- enc OUT try NV12 1920x1080:
+	Width/Height : 1920/1080 	Pixel Format : 'NV12' (Y/UV 4:2:0) 	Number of planes : 2 	Plane 0 : 	 Bytes per Line : 1920 	 Size Image : 2073600 	Plane 1 : 	 Bytes per Line : 1920 	 Size Image : 1036800 
+-- dec CAP try P010:
+	Pixel Format : 'P010' (10-bit Y/UV 4:2:0) 	Number of planes : 2 	 Size Image : 8192 	 Size Image : 4096 
+-- dec CAP get-fmt (default):
+	Width/Height : 64/64 	Pixel Format : 'Y0A8' (YUV420 AFBC 8 bit) 	Number of planes : 1 

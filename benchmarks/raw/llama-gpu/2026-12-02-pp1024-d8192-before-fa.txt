@@ -1,0 +1,9 @@
+# 2026-12-02 15:34 UTC, Qwen3.6-35B-A3B Q4_0 outq4, coopmat ON (driver reports KHR_coopmat), before the flash attention 8-row change.
+# Coopmat was later found to give wrong matmul results with this build's tiles; this run only shows the FA baseline.
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: KHR_coopmat
+| model                          |       size |     params | backend    | ngl | n_ubatch |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | -------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.40 GiB |    35.51 B | Vulkan     |  99 |     1024 |   1 |  pp1024 @ d8192 |         40.47 +/- 0.00 |
+
+build: 918fe46 (1)

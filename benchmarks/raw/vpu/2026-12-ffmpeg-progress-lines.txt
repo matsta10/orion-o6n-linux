@@ -1,0 +1,73 @@
+# Final ffmpeg progress line of the LAST run of each test (logs are overwritten per run). fps = speed x 30 (inputs are 30 fps).
+# out-orig = 2026-12-06, kernel 7.3.6-cix2, stock module, host loaded (load avg 20-38).
+# out-orig-cix3 = 2026-12-23, 7.3.6-cix3, stock module. out-patched-cix3 = gonciarz patches + guard, no devfreq.
+# out-patched-dvfs = same after live reload, devfreq up, simple_ondemand. out-patched-perf = performance governor.
+# out-final-orig = stock module reloaded at the end. Decode logs are decode to null.
+## out-orig
+deb_dec_h264.log: frame=  300 fps= 45 q=-0.0 Lsize=      24KiB time=00:00:10.00 bitrate=  19.4kbits/s speed=1.49x
+deb_dec_hevc.log: frame=  300 fps= 98 q=-0.0 Lsize=      24KiB time=00:00:10.00 bitrate=  19.4kbits/s speed=3.26x
+deb_enc_h264.log: frame=  120 fps=0.0 q=-0.0 Lsize=    3935KiB time=00:00:03.96 bitrate=8126.6kbits/s speed=4.21x
+deb_enc_hevc.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4280KiB time=00:00:03.96 bitrate=8840.0kbits/s speed=7.23x
+dec_h264_1080p.log: frame=  300 fps=288 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=9.61x
+dec_h264_4k.log: frame=  120 fps= 98 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=3.28x
+dec_h264_854x480.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=14.2x
+dec_hevc10_1080p.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=5.91x
+dec_hevc_1080p.log: frame=  300 fps=205 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=6.83x
+dec_hevc_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=5.78x
+h264_1080p.log: frame=  300 fps=264 q=-0.0 Lsize=    9890KiB time=00:00:09.93 bitrate=8156.6kbits/s speed=8.75x
+h264_4k.log: frame=  120 fps= 37 q=-0.0 Lsize=    4086KiB time=00:00:03.93 bitrate=8509.0kbits/s speed= 1.2x
+hevc_1080p.log: frame=  300 fps=246 q=-0.0 Lsize=    9691KiB time=00:00:09.93 bitrate=7991.8kbits/s speed=8.16x
+hevc_4k.log: frame=  120 fps= 50 q=-0.0 Lsize=    4001KiB time=00:00:03.93 bitrate=8333.3kbits/s speed=1.65x
+## out-orig-cix3
+deb_dec_h264.log: frame=  300 fps=127 q=-0.0 Lsize=      24KiB time=00:00:10.00 bitrate=  19.4kbits/s speed=4.23x
+deb_dec_hevc.log: frame=  300 fps=127 q=-0.0 Lsize=      24KiB time=00:00:10.00 bitrate=  19.4kbits/s speed=4.23x
+deb_dec_hevc10.log: frame=  120 fps=118 q=-0.0 Lsize=      10KiB time=00:00:04.00 bitrate=  19.6kbits/s speed=3.93x
+deb_enc_h264.log: frame=  120 fps=0.0 q=-0.0 Lsize=    3935KiB time=00:00:03.96 bitrate=8126.6kbits/s speed=15.6x
+deb_enc_hevc.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4280KiB time=00:00:03.96 bitrate=8840.0kbits/s speed=14.9x
+dec_h264_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=33.6x
+dec_h264_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=8.05x
+dec_h264_854x480.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed= 116x
+dec_hevc10_1080p.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=28.1x
+dec_hevc_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=38.2x
+dec_hevc_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=9.74x
+h264_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9890KiB time=00:00:09.93 bitrate=8156.6kbits/s speed=16.7x
+h264_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4086KiB time=00:00:03.93 bitrate=8509.0kbits/s speed=4.17x
+hevc_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9691KiB time=00:00:09.93 bitrate=7991.8kbits/s speed=15.7x
+hevc_4k.log: frame=  120 fps=111 q=-0.0 Lsize=    4001KiB time=00:00:03.93 bitrate=8333.3kbits/s speed=3.65x
+## out-patched-cix3
+deb_dec_h264.log: frame=  300 fps=132 q=-0.0 Lsize=      24KiB time=00:00:10.00 bitrate=  19.4kbits/s speed=4.41x
+deb_dec_hevc.log: frame=  300 fps=132 q=-0.0 Lsize=      24KiB time=00:00:10.00 bitrate=  19.4kbits/s speed= 4.4x
+deb_dec_hevc10.log: frame=  120 fps=0.0 q=-0.0 Lsize=      10KiB time=00:00:04.00 bitrate=  19.6kbits/s speed=4.17x
+deb_enc_h264.log: frame=  120 fps=0.0 q=-0.0 Lsize=    3982KiB time=00:00:03.96 bitrate=8223.7kbits/s speed=  16x
+deb_enc_hevc.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4264KiB time=00:00:03.96 bitrate=8807.1kbits/s speed=13.8x
+dec_h264_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=33.5x
+dec_h264_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=8.01x
+dec_h264_854x480.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed= 124x
+dec_hevc10_1080p.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=29.4x
+dec_hevc_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=  38x
+dec_hevc_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=9.26x
+h264_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9979KiB time=00:00:09.93 bitrate=8229.5kbits/s speed=16.6x
+h264_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4256KiB time=00:00:03.93 bitrate=8864.3kbits/s speed=4.44x
+hevc_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9879KiB time=00:00:09.93 bitrate=8147.2kbits/s speed=  16x
+hevc_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4179KiB time=00:00:03.93 bitrate=8704.2kbits/s speed=3.98x
+## out-patched-dvfs
+h264_1080p.log: frame=  300 fps=290 q=-0.0 Lsize=    9979KiB time=00:00:09.93 bitrate=8229.5kbits/s speed=9.61x
+h264_4k.log: frame=  120 fps=109 q=-0.0 Lsize=    4256KiB time=00:00:03.93 bitrate=8864.3kbits/s speed=3.57x
+hevc_1080p.log: frame=  300 fps=279 q=-0.0 Lsize=    9879KiB time=00:00:09.93 bitrate=8147.2kbits/s speed=9.23x
+hevc_4k.log: frame=  120 fps= 98 q=-0.0 Lsize=    4179KiB time=00:00:03.93 bitrate=8704.2kbits/s speed= 3.2x
+## out-patched-perf
+h264_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9979KiB time=00:00:09.93 bitrate=8229.5kbits/s speed=  17x
+h264_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4256KiB time=00:00:03.93 bitrate=8864.3kbits/s speed=4.27x
+hevc_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9879KiB time=00:00:09.93 bitrate=8147.2kbits/s speed=16.1x
+hevc_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4179KiB time=00:00:03.93 bitrate=8704.2kbits/s speed=4.07x
+## out-final-orig
+dec_h264_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=33.8x
+dec_h264_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=7.96x
+dec_h264_854x480.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed= 123x
+dec_hevc10_1080p.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=29.4x
+dec_hevc_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.00 bitrate=N/A speed=37.9x
+dec_hevc_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=N/A time=00:00:04.00 bitrate=N/A speed=9.26x
+h264_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9890KiB time=00:00:09.93 bitrate=8156.6kbits/s speed=16.2x
+h264_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4086KiB time=00:00:03.93 bitrate=8509.0kbits/s speed=4.47x
+hevc_1080p.log: frame=  300 fps=0.0 q=-0.0 Lsize=    9691KiB time=00:00:09.93 bitrate=7991.8kbits/s speed=15.7x
+hevc_4k.log: frame=  120 fps=0.0 q=-0.0 Lsize=    4001KiB time=00:00:03.93 bitrate=8333.3kbits/s speed=4.04x

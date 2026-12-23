@@ -65,6 +65,8 @@ Use Q4_0 models on the GPU. K-quants barely benefit from any of this.
 
 Later builds got decode to about 16 to 17.6 t/s with extra patches and MTP speculative decoding. Those patches aren't in this repo yet.
 
+All the numbers, including each change's gain, the invalid results and the raw output, are in [../benchmarks/](../benchmarks/README.md#llamacpp-on-the-mali-g720).
+
 ## Check test-backend-ops counts, not "tests passed"
 
 Two of my results on the way here were fast garbage:

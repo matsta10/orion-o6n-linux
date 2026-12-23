@@ -1,0 +1,39 @@
+# CPU llama-bench, CT on the Orion, 2026-11-29, A720 cores capped at 2.1 GHz, 30 W USB-C PD supply
+# script:
+#!/bin/bash
+B=/root/src/llama.cpp/build-cpu/bin/llama-bench
+for m in Qwen3-4B-Instruct-2507-Q4_K_M Qwen3-30B-A3B-Instruct-2507-UD-Q3_K_XL gemma-4-26B-A4B-it-UD-IQ4_XS Qwen3.6-35B-A3B-UD-Q3_K_S; do
+  echo "=== $m"
+  taskset -c 0,1,6-11 $B -m /models/$m.gguf -t 8 -fa 1 -p 512 -n 128 -r 3 -o md 2>&1 | grep -vE "^(load|llama_|print_info|ggml)"
+done
+echo DONE
+# output:
+=== Qwen3-4B-Instruct-2507-Q4_K_M
+| model                          |       size |     params | backend    | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --: | --------------: | -------------------: |
+| qwen3 4B Q4_K - Medium         |   2.32 GiB |     4.02 B | CPU        |       8 |   1 |           pp512 |         45.69 +/- 0.77 |
+| qwen3 4B Q4_K - Medium         |   2.32 GiB |     4.02 B | CPU        |       8 |   1 |           tg128 |         10.89 +/- 0.97 |
+
+build: 918fe46 (1)
+=== Qwen3-30B-A3B-Instruct-2507-UD-Q3_K_XL
+| model                          |       size |     params | backend    | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --: | --------------: | -------------------: |
+| qwen3moe 30B.A3B Q3_K - Medium |  12.88 GiB |    30.53 B | CPU        |       8 |   1 |           pp512 |         19.14 +/- 0.34 |
+| qwen3moe 30B.A3B Q3_K - Medium |  12.88 GiB |    30.53 B | CPU        |       8 |   1 |           tg128 |         10.32 +/- 1.74 |
+
+build: 918fe46 (1)
+=== gemma-4-26B-A4B-it-UD-IQ4_XS
+| model                          |       size |     params | backend    | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --: | --------------: | -------------------: |
+| gemma4 26B.A4B IQ4_XS - 4.25 bpw |  12.65 GiB |    25.23 B | CPU        |       8 |   1 |           pp512 |         14.77 +/- 0.44 |
+| gemma4 26B.A4B IQ4_XS - 4.25 bpw |  12.65 GiB |    25.23 B | CPU        |       8 |   1 |           tg128 |          6.14 +/- 0.59 |
+
+build: 918fe46 (1)
+=== Qwen3.6-35B-A3B-UD-Q3_K_S
+| model                          |       size |     params | backend    | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q3_K - Small |  14.29 GiB |    34.66 B | CPU        |       8 |   1 |           pp512 |         24.06 +/- 0.87 |
+| qwen35moe 35B.A3B Q3_K - Small |  14.29 GiB |    34.66 B | CPU        |       8 |   1 |           tg128 |          8.10 +/- 0.46 |
+
+build: 918fe46 (1)
+DONE

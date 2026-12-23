@@ -72,7 +72,7 @@ CT with `/dev/video0` and `/dev/video1` passed through, raw NV12 input from disk
 | HEVC decode | 298 fps | 163 fps |
 | HEVC 10-bit decode | 255 fps | |
 
-For comparison, a Rock 5 (RK3588) does about 504 and 137 fps for H.264 encode at 1080p and 4K.
+For comparison, a Rock 5 (RK3588) does about 504 and 137 fps for H.264 encode at 1080p and 4K. Full tables, the scripts and raw logs are in [../benchmarks/](../benchmarks/README.md#vpu-amvx).
 
 DVFS never initialises at boot (the probe race above), but that costs nothing. After a live reload DVFS does come up (150 MHz to 1.2 GHz), and with the `performance` governor the encode speed matches the no-DVFS case within noise. `simple_ondemand` is worse: it idles at 150 MHz and cut 1080p H.264 encode from about 420 to 134 fps. So fixing the probe order would only save power.
 

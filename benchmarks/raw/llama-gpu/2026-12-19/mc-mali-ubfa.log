@@ -1,0 +1,13 @@
+### mc-mali-ubfa tree=llama-next-mali commit=53e4a1aa6 CM=0 XENV= 12:41:12
+| model                          |       size |     params | backend    | ngl | threads | n_ubatch |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | -------: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      128 |   1 |           pp512 |         78.27 +/- 0.29 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      128 |   0 |           pp512 |         77.04 +/- 0.59 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      128 |   1 |           pp512 |         78.31 +/- 0.09 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      256 |   1 |           pp512 |         90.59 +/- 0.32 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      256 |   0 |           pp512 |         88.73 +/- 0.07 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      256 |   1 |           pp512 |         90.77 +/- 0.39 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      512 |   1 |           pp512 |         98.32 +/- 0.16 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      512 |   0 |           pp512 |         92.08 +/- 0.17 |
+| minicpm5_moe ?B Q4_0           |   8.01 GiB |    15.00 B | Vulkan     |  99 |       8 |      512 |   1 |           pp512 |         98.42 +/- 0.14 |
+build: 53e4a1aa6 (13504)

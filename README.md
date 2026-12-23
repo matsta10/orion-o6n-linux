@@ -19,6 +19,10 @@ Run the board from a 12 V barrel-jack supply of 65 W or more. On a 30 W USB-C PD
 | Video | amvx driver plus CIX's FFmpeg: H.264 encode at 421 fps (1080p) and 108 fps (4K), HEVC at 390 and 101. Decode is bit-exact. See [vpu/](vpu/) |
 | Containers | `/dev/mali0`, `/dev/dma_heap/system` and `/dev/video0`/`video1` in an unprivileged LXC. See [proxmox/](proxmox/) |
 | RAM | DDR 6400 set in the BIOS, trains and runs fine |
+| Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
+| Audio | ALSA detects the onboard `cix_sky1` card (the `snd_soc_sky1_sound_card` ASoC driver, three I2S playback devices). Detected, playback not tested |
+
+Before and after numbers for all of this, with commands and raw output, are in [benchmarks/](benchmarks/).
 
 ## What doesn't work, or is untested
 
@@ -29,7 +33,8 @@ Run the board from a 12 V barrel-jack supply of 65 W or more. On a 30 W USB-C PD
 - **VPU DVFS never starts at boot** because the VPU probes before the SCMI perf domain exists. It makes no difference to speed: the VPU already runs flat out without it.
 - **Unloading the stock amvx module oopses**, and with `panic_on_oops` that reboots the host. `vpu/amvx-rmmod-guard.patch` fixes it (tested: clean unload and reload, with and without DVFS running).
 - **Nothing is DKMS.** After every kernel change, rebuild the GPU and VPU modules by hand or lose both without any error.
-- The NPU, display output, audio and suspend haven't been tried. The board runs headless.
+- The NPU and suspend haven't been tried.
+- Audio is detected but playback hasn't been tested.
 
 ## Quick start
 
@@ -55,6 +60,7 @@ This repo has no CIX or Arm binaries. Get them yourself:
 | Path | What |
 |---|---|
 | `hardware.md` | power supply, BIOS settings, memory bandwidth |
+| `benchmarks/` | before and after results for llama.cpp, the CPU, memory bandwidth and the VPU, with raw output |
 | `kernel/` | sources, patch list, build steps, the full `.config`, the GRUB on LVM gotcha |
 | `gpu/` | kbase build, `kbase-7.3-fixes.patch`, modprobe and module-load config, devfreq service, Vulkan ICD file |
 | `llama.cpp/` | the Mali patch, benchmark numbers, the `test-backend-ops` lesson |
