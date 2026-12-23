@@ -2,7 +2,7 @@
 
 I run Proxmox VE on a 32 GB Orion O6N (CIX P1), with the Mali-G720 GPU and video hardware passed through to an unprivileged LXC. These are my patches, config files and build notes for one board.
 
-With my Mali patch, Qwen3.6-35B-A3B processed prompts **5.6× faster** than upstream llama.cpp and generated text **49% faster**. The GPU processed a 15,000-token prompt in **4 min 35 s**, down from **20 min 14 s** on the CPU.
+My [Mali patch](llama.cpp/) took Qwen3.6-35B-A3B from **13.5 to 75.6 tokens/s** on prompts and **11.1 to 16.6 tokens/s** on generation. A 15,000-token prompt took just over 4½ minutes on the GPU, compared with 20 minutes on the CPU.
 
 > **Power:** Use a 12 V barrel-jack supply rated for at least 65 W. On a 30 W USB-C port my board reset under load without logging a thing. See [hardware.md](hardware.md).
 
@@ -10,14 +10,7 @@ With my Mali patch, Qwen3.6-35B-A3B processed prompts **5.6× faster** than upst
 
 ### llama.cpp
 
-I tested the same llama.cpp revision on the Mali-G720 with and without the [Mali patch](llama.cpp/). Figures are in tokens per second, with both models quantised to Q4_0.
-
-| Test | Upstream Vulkan | Patched Vulkan | Gain |
-|---|---:|---:|---:|
-| Qwen3.6-35B-A3B, read prompt | 13.49 | 75.58 | **5.6×** |
-| Qwen3.6-35B-A3B, generate text | 11.10 | 16.58 | **+49%** |
-| MiniCPM5-15B-A2.5B, read prompt | 30.03 | 98.70 | **3.3×** |
-| MiniCPM5-15B-A2.5B, generate text | 18.27 | 19.85 | **+9%** |
+![Upstream vs patched Vulkan on the same llama.cpp revision. Qwen3.6 processed prompts 5.6× as fast and generated text 49% faster. MiniCPM5 processed prompts 3.3× as fast and generated text 9% faster.](benchmarks/orion-benchmarks.svg)
 
 With `llama-server`, an 8,000-token prompt took 2 min 2 s on the GPU and 6 min 29 s on eight Cortex-A720 cores. The CPU handled a short prompt faster (1.1 s vs 2.5 s).
 
@@ -52,19 +45,24 @@ Allow about 10% variation on a busy host. [Encoder defaults and quality results]
 | Containers | `/dev/mali0`, `/dev/dma_heap/system` and `/dev/video0`/`video1` in an unprivileged LXC. See [proxmox/](proxmox/) |
 | RAM | DDR 6400 set in the BIOS, trains and runs fine |
 | Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
-| Audio | ALSA detects the onboard `cix_sky1` card (the `snd_soc_sky1_sound_card` ASoC driver, three I2S playback devices). Detected, playback not tested |
+| Audio | ALSA detects three I2S playback devices on `cix_sky1`. I haven't tested playback |
 
-## What doesn't work, or is untested
+## Known issues
 
-- **Mesa's panvk for compute.** Debian 13's Mesa 25.0 doesn't know the G720, and llama.cpp quietly falls back to the CPU. Mesa 26.3 finds the GPU but runs at under 1 t/s with panthor job timeouts. Hence the closed driver.
-- **Cooperative matrix** on the r54p1 driver: correct with valid tile shapes but 40% slower than the int-dot path, so the patch turns it off.
-- **GPU memory isn't charged to the container's memory limit.** A big model can take the whole host down with a global OOM. See [proxmox/](proxmox/) for the watchdog.
-- **CIX's FFmpeg build only works with the unpatched VPU driver**, and Debian's or mainline FFmpeg only encode correctly with the patched one, so you pick one setup. I recommend the patched driver with FFmpeg master. See [vpu/](vpu/).
-- **VPU DVFS never starts at boot** because the VPU probes before the SCMI perf domain exists. It makes no difference to speed: the VPU already runs flat out without it.
-- **Unloading the stock amvx module oopses**, and with `panic_on_oops` that reboots the host. `vpu/amvx-rmmod-guard.patch` fixes it (tested: clean unload and reload, with and without DVFS running).
-- **Nothing is DKMS.** After every kernel change, rebuild the GPU and VPU modules by hand or lose both without any error.
-- The NPU and suspend haven't been tried.
-- Audio is detected but playback hasn't been tested.
+- **Don't unload the stock `amvx` module.** On my board `rmmod amvx` triggered a kernel oops and `panic_on_oops` rebooted the host. I could unload and reload it safely with the [guard patch](vpu/amvx-rmmod-guard.patch).
+- **Load one large model at a time.** GPU allocations don't count towards the LXC memory limit. Loading two models exhausted the host's RAM twice. I now run a [watchdog](proxmox/).
+- Rebuild the GPU and VPU modules after each kernel update. Neither uses DKMS.
+- For encoding, pair CIX's FFmpeg with the stock driver. Debian's FFmpeg and FFmpeg master need the [patched driver](vpu/).
+
+### Driver notes
+
+On Debian 13 with Mesa 25.0.7, llama.cpp fell back to the CPU. Mesa 26.3.1's PanVK found the G720, but Qwen3-4B generated just 0.7 tokens/s and I saw Panthor timeouts during prompt processing.
+
+I left cooperative matrices off in the [Mali patch](llama.cpp/). Integer dot products were faster in my tests on r54p1.
+
+On ACPI boots the VPU driver loads before the SCMI performance domain is ready, so clock scaling stays off. [Encode speeds](vpu/) matched what I got with the `performance` governor.
+
+I haven't tested the NPU or suspend.
 
 ## Quick start
 
