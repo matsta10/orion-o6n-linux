@@ -1,12 +1,44 @@
 # Linux on the Radxa Orion O6N
 
-My working setup for a Radxa Orion O6N (CIX P1, 32 GB) as a Proxmox VE host: a 7.3.6 kernel with CIX's and Armbian's patches, the Mali-G720 GPU running llama.cpp through CIX's kbase driver, and hardware video encoding through the amvx VPU driver, both passed into an LXC container.
+I run Proxmox VE on a 32 GB Orion O6N (CIX P1), with the Mali-G720 GPU and video hardware passed through to an unprivileged LXC. These are my patches, config files and build notes for one board.
 
-These are notes, patches and config files, not an installer. Everything here has been tested on one board. Treat it as a hobby project.
+With my Mali patch, Qwen3.6-35B-A3B processed prompts **5.6× faster** than upstream llama.cpp and generated text **49% faster**. The GPU processed a 15,000-token prompt in **4 min 35 s**, down from **20 min 14 s** on the CPU.
 
-## Before anything else: power
+> **Power:** Use a 12 V barrel-jack supply rated for at least 65 W. On a 30 W USB-C port my board reset under load without logging a thing. See [hardware.md](hardware.md).
 
-Run the board from a 12 V barrel-jack supply of 65 W or more. On a 30 W USB-C PD port it warm-resets under all-core load with nothing in the logs, which looks exactly like a kernel or memory bug. Details in [hardware.md](hardware.md).
+## Results
+
+### llama.cpp
+
+I tested the same llama.cpp revision on the Mali-G720 with and without the [Mali patch](llama.cpp/). Figures are in tokens per second, with both models quantised to Q4_0.
+
+| Test | Upstream Vulkan | Patched Vulkan | Gain |
+|---|---:|---:|---:|
+| Qwen3.6-35B-A3B, read prompt | 13.49 | 75.58 | **5.6×** |
+| Qwen3.6-35B-A3B, generate text | 11.10 | 16.58 | **+49%** |
+| MiniCPM5-15B-A2.5B, read prompt | 30.03 | 98.70 | **3.3×** |
+| MiniCPM5-15B-A2.5B, generate text | 18.27 | 19.85 | **+9%** |
+
+With `llama-server`, an 8,000-token prompt took 2 min 2 s on the GPU and 6 min 29 s on eight Cortex-A720 cores. The CPU handled a short prompt faster (1.1 s vs 2.5 s).
+
+[Benchmarks, commands and available logs](benchmarks/) cover the CPU comparison on 2 December and the Vulkan builds on 19 December.
+
+### Hardware video
+
+I compared CIX's FFmpeg 7.1.2 and stock driver with [patched FFmpeg master and amvx](vpu/). Figures are frames per second, best of three.
+
+| Test | CIX | Patched | Gain |
+|---|---:|---:|---:|
+| H.264 encode, 1080p | 427 | 535 | **+25%** |
+| H.264 encode, 4K | 116 | 133 | **+15%** |
+| HEVC encode, 1080p | 410 | 475 | **+16%** |
+| HEVC encode, 4K | 106 | 117 | **+10%** |
+| HEVC decode, 1080p | 765 | 1,037 | **+36%** |
+| HEVC decode, 4K | 198 | 225 | **+14%** |
+
+For 4K HEVC to H.264, CIX managed 69 fps but added four extra lines to the picture. The patched setup managed **87 fps** at the right size, with no aborts in 30 runs.
+
+Allow about 10% variation on a busy host. [Encoder defaults and quality results](vpu/) differ between builds.
 
 ## What works
 
@@ -15,49 +47,12 @@ Run the board from a 12 V barrel-jack supply of 65 W or more. On a 30 W USB-C PD
 | Kernel | 7.3.6 with CIX's `patches-7.3` and ten Armbian `cix-7.3` patches, booted through ACPI on BIOS 1.3.3. See [kernel/](kernel/) |
 | GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver. See [gpu/](gpu/) |
 | GPU clocks | devfreq works under kbase: 6 OPPs from 72 MHz to 1 GHz, pinned to `performance` |
-| llama.cpp | Vulkan with a Mali patch. Qwen3.6-35B-A3B Q4_0: pp512 74.6 t/s, tg128 14.1 t/s; 3 to 4 times faster than the CPU on long prompts. See [llama.cpp/](llama.cpp/) |
-| Video | amvx driver with gonciarz's and this repo's patches, plus FFmpeg master with this repo's patches: faster than CIX's FFmpeg, decode bit-exact. See [vpu/](vpu/) |
+| llama.cpp | Vulkan with the [Mali patch](llama.cpp/) |
+| Video | Hardware encoding and decoding with [patched amvx and FFmpeg](vpu/) |
 | Containers | `/dev/mali0`, `/dev/dma_heap/system` and `/dev/video0`/`video1` in an unprivileged LXC. See [proxmox/](proxmox/) |
 | RAM | DDR 6400 set in the BIOS, trains and runs fine |
 | Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
 | Audio | ALSA detects the onboard `cix_sky1` card (the `snd_soc_sky1_sound_card` ASoC driver, three I2S playback devices). Detected, playback not tested |
-
-Before and after numbers for all of this, with commands and raw output, are in [benchmarks/](benchmarks/).
-
-## Results
-
-Qwen3.6-35B-A3B (Q4_0) on the O6N's Mali-G720, llama.cpp Vulkan. Higher is better.
-
-| Setup | Prompt, pp512 (t/s) | Long prompt, pp1024 at 8k context (t/s) | Generation, tg128 (t/s) |
-|---|---|---|---|
-| [Boiling Steam's O6N review](https://boilingsteam.com/radxa-orion-o6n-review/), stock Vulkan | "dozens" | | 8 to 9 |
-| Upstream llama.cpp master, Vulkan | 13.5 | too slow to finish | 11.1 |
-| CPU, 8x Cortex-A720 | 61.6 | 10.9 | 14.3 |
-| **This repo: master + Mali patch** | **75.6** | **49.6** | **16.6** |
-| This repo + MTP speculative decoding (llama-server) | | | **17.6** |
-
-That's 5.6 times upstream on prompts and 4.6 times the CPU on long prompts, with generation ahead of both. A second model, MiniCPM5, goes from 30.0 to 98.7 t/s on prompts with the same patch.
-
-What that means for real requests through `llama-server`:
-
-| Request | CPU | GPU, this repo |
-|---|---|---|
-| Summarise an 8k-token document: time to first token | 389 s | **122 s** |
-| Question about a 15k-token document: time to first token | 1214 s (20 min) | **275 s** (under 5 min) |
-| Generation speed on the 15k-token document | 7.7 t/s | **9.2 t/s** |
-
-Hardware video, FFmpeg master with this repo's patches against CIX's own FFmpeg build:
-
-| | CIX FFmpeg 7.1.2 | **FFmpeg master + this repo** |
-|---|---|---|
-| H.264 encode 1080p / 4K | 427 / 116 fps | **535 / 133 fps** |
-| HEVC encode 1080p / 4K | 410 / 106 fps | **475 / 117 fps** |
-| HEVC decode 1080p / 4K | 765 / 198 fps | **1037 / 225 fps** |
-| 4K HEVC to H.264 transcode | 69 fps, wrong output size | **87 fps**, correct |
-
-Debian's own FFmpeg can't encode at all on the stock driver (PSNR 9.3 dB). And `vpu/amvx-rmmod-guard.patch` stops `rmmod amvx` from crashing the host. Details in [vpu/](vpu/).
-
-Every number, with dates, versions, commands and raw logs, is in [benchmarks/](benchmarks/). The CPU and real-request rows are from 2 December, and the upstream and patched rows from 19 December, on the same board and model file.
 
 ## What doesn't work, or is untested
 
@@ -80,15 +75,16 @@ The order I'd do it in on a fresh board:
 3. **GPU.** Build kbase with the meta-cix patches and `gpu/kbase-7.3-fixes.patch`, install all three modules and `mali_csffw.bin`, blacklist panthor, pin devfreq to `performance`. [gpu/](gpu/)
 4. **Container.** Pass the device nodes through and set up the memory watchdog. [proxmox/](proxmox/)
 5. **llama.cpp.** Apply `llama.cpp/mali-g720.patch`, build with Vulkan, and always run with `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` pointing at the CIX driver. Check `test-backend-ops` counts after any change. [llama.cpp/](llama.cpp/)
-6. **VPU.** Build amvx, copy the firmware, and use CIX's FFmpeg. Never `rmmod` the stock module. [vpu/](vpu/)
+6. **VPU.** Copy the firmware and build amvx and FFmpeg master with the patches in this repo. Never `rmmod` the stock module. [vpu/](vpu/)
 
-## Closed parts you need, not included here
+## Firmware and userspace drivers
 
-This repo has no CIX or Arm binaries. Get them yourself:
+You'll need to download these separately.
 
 - `mali_csffw.bin` (GPU firmware) and the r54p1 userspace (`libmali.so`): `cix-gpu-umd_2.0.0_arm64.deb` from [radxa-pkg/cix-prebuilt, release 26Q2-2607](https://github.com/radxa-pkg/cix-prebuilt/releases/tag/26Q2-2607).
 - The VPU firmware (`*.fwb`): `firmware-binaries/` in [cixtech/cix_opensource__vpu_driver](https://github.com/cixtech/cix_opensource__vpu_driver).
-- CIX's FFmpeg 7.1.2 build (`cix-ffmpeg` and the `cix-libav*` packages) from the Debian 13 pool of CIX's apt repo, see the [CIX PPA manual](https://github.com/cixtech/cix-developer-docs/wiki/CIX-PPA-User-Manual-(Open%E2%80%90Source-Driver-Edition)). My copy is the repack in [ncz-os/cix-installer](https://gitlab.com/ncz-os/cix-installer) (`assets/cix-mm/bundle.tgz`), which adds the Debian libraries it needs.
+
+For comparison only, I used CIX's FFmpeg 7.1.2 build (`cix-ffmpeg` and the `cix-libav*` packages) from the Debian 13 pool of CIX's apt repo. See the [CIX PPA manual](https://github.com/cixtech/cix-developer-docs/wiki/CIX-PPA-User-Manual-(Open%E2%80%90Source-Driver-Edition)). My copy is the repack in [ncz-os/cix-installer](https://gitlab.com/ncz-os/cix-installer) (`assets/cix-mm/bundle.tgz`), which adds the Debian libraries it needs.
 
 ## Repository layout
 
