@@ -1,6 +1,8 @@
 # Linux on the Radxa Orion O6N
 
-Most of the llama.cpp benchmarks I found for the CIX P1 used the CPU. I wanted to see what the Mali-G720 could do and stay close to mainline Linux. I built Linux 7.3.6 with patches from CIX and Armbian, tested newer GPU drivers and [tuned llama.cpp for Mali](llama.cpp/).
+On my Orion O6N, the Mali-G720 beat all eight Cortex-A720 cores on a 15,000-token prompt. Qwen3.6-35B-A3B took **4 min 35 s on the GPU** and **20 min 14 s on the CPU**.
+
+I wanted to stay close to mainline Linux and see how far I could push the GPU. I built Linux 7.3.6 with CIX and Armbian patches, tested newer Mali drivers and [tuned llama.cpp](llama.cpp/).
 
 > **Power:** Use a 12 V barrel-jack supply rated for at least 65 W. On a 30 W USB-C port my board reset under load without logging a thing. See [hardware.md](hardware.md).
 
@@ -8,22 +10,24 @@ Most of the llama.cpp benchmarks I found for the CIX P1 used the CPU. I wanted t
 
 ### llama.cpp
 
-![Upstream vs patched Vulkan on the same llama.cpp revision. Qwen3.6 processed prompts 5.6× as fast and generated text 49% faster. MiniCPM5 processed prompts 3.3× as fast and generated text 9% faster.](benchmarks/orion-benchmarks.svg)
+![Qwen3.6 prompt processing and generation in tokens/s. CPU 61.6 and 14.3, upstream Vulkan 13.49 and 11.10, patched Vulkan 75.58 and 16.58. MiniCPM5 gained 3.3× on prompts and 9% on generation over upstream Vulkan.](benchmarks/orion-benchmarks.svg)
 
-With Qwen3.6-35B-A3B in `llama-server`, the GPU processed a 15,000-token prompt in **4 min 35 s**. Eight Cortex-A720 cores took **20 min 14 s**. The CPU was quicker on a short prompt (1.1 s vs 2.5 s).
+The CPU still won on a short prompt in `llama-server` (1.1 s vs 2.5 s). The [benchmark notes](benchmarks/) cover both server tests and the different builds and model files used in the chart.
 
-[Benchmarks, commands and available logs](benchmarks/) cover the CPU comparison on 2 December and the Vulkan builds on 19 December.
+[Boiling Steam's O6N review](https://boilingsteam.com/radxa-orion-o6n-review/) reported 8–9 tokens/s in Vulkan chat. I got 16.6 tokens/s in `llama-bench`, roughly twice that in a different test.
 
 ### Hardware video
 
 I compared CIX's FFmpeg 7.1.2 and stock driver with [patched FFmpeg master and amvx](vpu/). Figures are frames per second, best of three.
 
-| Test | CIX | Patched | Gain |
+| Test | CIX | Patched | Change |
 |---|---:|---:|---:|
 | H.264 encode, 1080p | 427 | 535 | **+25%** |
 | H.264 encode, 4K | 116 | 133 | **+15%** |
 | HEVC encode, 1080p | 410 | 475 | **+16%** |
 | HEVC encode, 4K | 106 | 117 | **+10%** |
+| H.264 decode, 1080p | 719 | 887 | **+23%** |
+| H.264 decode, 4K | 178 | 175 | −2% |
 | HEVC decode, 1080p | 765 | 1,037 | **+36%** |
 | HEVC decode, 4K | 198 | 225 | **+14%** |
 
@@ -50,7 +54,7 @@ I run Proxmox VE on the 32 GB board. I ran the LLM and video tests in an unprivi
 - **Don't unload the stock `amvx` module.** On my board `rmmod amvx` triggered a kernel oops and `panic_on_oops` rebooted the host. I could unload and reload it safely with the [guard patch](vpu/amvx-rmmod-guard.patch).
 - **Load one large model at a time.** GPU allocations don't count towards the LXC memory limit. Loading two models exhausted the host's RAM twice. I now run a [watchdog](proxmox/).
 - Rebuild the GPU and VPU modules after each kernel update. Neither uses DKMS.
-- For encoding, pair CIX's FFmpeg with the stock driver. Debian's FFmpeg and FFmpeg master need the [patched driver](vpu/).
+- For faster encoding I use [patched FFmpeg master and amvx](vpu/). CIX's FFmpeg only encodes correctly with the stock driver.
 
 ### Driver notes
 
@@ -76,6 +80,10 @@ You'll need to download these separately.
 - `mali_csffw.bin` (GPU firmware) and the r54p1 userspace (`libmali.so`): `cix-gpu-umd_2.0.0_arm64.deb` from [radxa-pkg/cix-prebuilt, release 26Q2-2607](https://github.com/radxa-pkg/cix-prebuilt/releases/tag/26Q2-2607).
 - The VPU firmware (`*.fwb`): `firmware-binaries/` in [cixtech/cix_opensource__vpu_driver](https://github.com/cixtech/cix_opensource__vpu_driver).
 
+## Upstream
+
+I [submitted the amvx unload fix](https://github.com/cixtech/cix_opensource__vpu_driver/pull/16), [posted my test results](https://github.com/cixtech/cix_opensource__vpu_driver/issues/12#issuecomment-7992338716) and [asked CIX for the FFmpeg source](https://github.com/cixtech/cix_ffmpeg/issues/1). I've prepared [four FFmpeg patches](vpu/ffmpeg-patches/) for submission.
+
 ## Credits
 
 - [cixtech/cix-linux-main](https://github.com/cixtech/cix-linux-main): CIX's patches for mainline Linux.
@@ -91,4 +99,4 @@ You'll need to download these separately.
 
 ## Licence
 
-The kernel module patches (`gpu/kbase-7.3-fixes.patch`, `vpu/amvx-rmmod-guard.patch`) are GPL-2.0, like the drivers they patch. `kernel/config-7.3.6-cix3` is a kernel config file, under the kernel's GPL-2.0. `llama.cpp/mali-g720.patch` is MIT, like llama.cpp. Everything else (scripts, service files, docs) is MIT, see `LICENSE`.
+The kernel module patches (`gpu/kbase-7.3-fixes.patch`, `vpu/amvx-rmmod-guard.patch`) are GPL-2.0, like the drivers they patch. The kernel configs in `kernel/` are under the kernel's GPL-2.0. `llama.cpp/mali-g720.patch` is MIT, like llama.cpp. Everything else (scripts, service files, docs) is MIT, see `LICENSE`.

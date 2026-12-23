@@ -1,38 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="358" viewBox="0 0 880 358" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
-<title>llama.cpp on the Orion O6N, upstream and patched Vulkan</title>
-<rect width="880" height="358" rx="12" fill="#f6f8fa"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="426" viewBox="0 0 880 426" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
+<title>llama.cpp on the Orion O6N, CPU, upstream and patched Vulkan</title>
+<rect width="880" height="426" rx="12" fill="#f6f8fa"/>
 <text x="26" y="38" font-size="25" font-weight="700" fill="#192c40">llama.cpp on the Orion O6N</text>
 <text x="26" y="65" font-size="16" font-weight="400" fill="#495d70">Mali-G720   /   Q4_0   /   Tokens per second (higher is better)</text>
-<rect x="575" y="30" width="15" height="15" rx="3" fill="#788ca4"/>
-<text x="598" y="44" font-size="16" font-weight="600" fill="#192c40">Upstream</text>
-<rect x="710" y="30" width="15" height="15" rx="3" fill="#007e70"/>
-<text x="733" y="44" font-size="16" font-weight="600" fill="#192c40">Mali patch</text>
+<rect x="462" y="29" width="14" height="14" rx="3" fill="#788ca4"/>
+<text x="482" y="42" font-size="16" font-weight="600" fill="#192c40">Upstream Vulkan</text>
+<rect x="642" y="29" width="14" height="14" rx="3" fill="#b56b18"/>
+<text x="662" y="42" font-size="16" font-weight="600" fill="#192c40">CPU</text>
+<rect x="728" y="29" width="14" height="14" rx="3" fill="#007e70"/>
+<text x="748" y="42" font-size="16" font-weight="600" fill="#192c40">Mali patch</text>
 <path d="M26 84H854" stroke="#d1dae3"/>
 <text x="26" y="109" font-size="18" font-weight="700" fill="#192c40">Qwen3.6-35B-A3B</text>
-<text x="26" y="143" font-size="16" font-weight="400" fill="#192c40">Prompt processing</text>
-<rect x="191" y="122" width="72.1715" height="13" rx="2" fill="#788ca4"/>
-<text x="271.1715" y="134" font-size="15" font-weight="600" fill="#192c40">13.49</text>
-<rect x="191" y="139" width="404.35299999999995" height="13" rx="2" fill="#007e70"/>
-<text x="603.353" y="151" font-size="15" font-weight="600" fill="#192c40">75.58</text>
-<text x="794" y="144" font-size="18" font-weight="700" fill="#006c60">5.6×</text>
-<text x="26" y="188" font-size="16" font-weight="400" fill="#192c40">Text generation</text>
-<rect x="191" y="167" width="59.38499999999999" height="13" rx="2" fill="#788ca4"/>
-<text x="258.385" y="179" font-size="15" font-weight="600" fill="#192c40">11.10</text>
-<rect x="191" y="184" width="88.70299999999999" height="13" rx="2" fill="#007e70"/>
-<text x="287.703" y="196" font-size="15" font-weight="600" fill="#192c40">16.58</text>
-<text x="794" y="189" font-size="18" font-weight="700" fill="#006c60">+49%</text>
-<path d="M26 218H854" stroke="#d1dae3"/>
-<text x="26" y="243" font-size="18" font-weight="700" fill="#192c40">MiniCPM5-15B-A2.5B</text>
-<text x="26" y="277" font-size="16" font-weight="400" fill="#192c40">Prompt processing</text>
-<rect x="191" y="256" width="160.66049999999998" height="13" rx="2" fill="#788ca4"/>
-<text x="359.66049999999996" y="268" font-size="15" font-weight="600" fill="#192c40">30.03</text>
-<rect x="191" y="273" width="528.045" height="13" rx="2" fill="#007e70"/>
-<text x="727.045" y="285" font-size="15" font-weight="600" fill="#192c40">98.70</text>
-<text x="794" y="278" font-size="18" font-weight="700" fill="#006c60">3.3×</text>
-<text x="26" y="322" font-size="16" font-weight="400" fill="#192c40">Text generation</text>
-<rect x="191" y="301" width="97.74449999999999" height="13" rx="2" fill="#788ca4"/>
-<text x="296.7445" y="313" font-size="15" font-weight="600" fill="#192c40">18.27</text>
-<rect x="191" y="318" width="106.1975" height="13" rx="2" fill="#007e70"/>
-<text x="305.1975" y="330" font-size="15" font-weight="600" fill="#192c40">19.85</text>
-<text x="794" y="323" font-size="18" font-weight="700" fill="#006c60">+9%</text>
+<text x="727" y="108" font-size="14" font-weight="500" fill="#495d70">vs upstream</text>
+<text x="26" y="151" font-size="16" font-weight="400" fill="#192c40">Prompt processing</text>
+<rect x="191" y="121" width="70.69" height="13" rx="2" fill="#788ca4"/>
+<text x="269.69" y="133" font-size="15" font-weight="600" fill="#192c40">13.49</text>
+<rect x="191" y="138" width="322.78" height="13" rx="2" fill="#b56b18"/>
+<text x="521.78" y="150" font-size="15" font-weight="600" fill="#192c40">61.6</text>
+<rect x="191" y="155" width="396.04" height="13" rx="2" fill="#007e70"/>
+<text x="595.04" y="167" font-size="15" font-weight="600" fill="#192c40">75.58</text>
+<text x="794" y="151" font-size="18" font-weight="700" fill="#006c60">5.6×</text>
+<text x="26" y="216" font-size="16" font-weight="400" fill="#192c40">Text generation</text>
+<rect x="191" y="186" width="58.16" height="13" rx="2" fill="#788ca4"/>
+<text x="257.16" y="198" font-size="15" font-weight="600" fill="#192c40">11.10</text>
+<rect x="191" y="203" width="74.93" height="13" rx="2" fill="#b56b18"/>
+<text x="273.93" y="215" font-size="15" font-weight="600" fill="#192c40">14.3</text>
+<rect x="191" y="220" width="86.88" height="13" rx="2" fill="#007e70"/>
+<text x="285.88" y="232" font-size="15" font-weight="600" fill="#192c40">16.58</text>
+<text x="794" y="216" font-size="18" font-weight="700" fill="#006c60">+49%</text>
+<path d="M26 257H854" stroke="#d1dae3"/>
+<text x="26" y="282" font-size="18" font-weight="700" fill="#192c40">MiniCPM5-15B-A2.5B</text>
+<text x="727" y="281" font-size="14" font-weight="500" fill="#495d70">vs upstream</text>
+<text x="26" y="316" font-size="16" font-weight="400" fill="#192c40">Prompt processing</text>
+<rect x="191" y="294" width="157.36" height="13" rx="2" fill="#788ca4"/>
+<text x="356.36" y="306" font-size="15" font-weight="600" fill="#192c40">30.03</text>
+<rect x="191" y="311" width="517.19" height="13" rx="2" fill="#007e70"/>
+<text x="716.19" y="323" font-size="15" font-weight="600" fill="#192c40">98.70</text>
+<text x="794" y="316" font-size="18" font-weight="700" fill="#006c60">3.3×</text>
+<text x="26" y="362" font-size="16" font-weight="400" fill="#192c40">Text generation</text>
+<rect x="191" y="340" width="95.73" height="13" rx="2" fill="#788ca4"/>
+<text x="294.73" y="352" font-size="15" font-weight="600" fill="#192c40">18.27</text>
+<rect x="191" y="357" width="104.01" height="13" rx="2" fill="#007e70"/>
+<text x="303.01" y="369" font-size="15" font-weight="600" fill="#192c40">19.85</text>
+<text x="794" y="362" font-size="18" font-weight="700" fill="#006c60">+9%</text>
+<text x="26" y="407" font-size="15" font-weight="400" fill="#495d70">CPU: eight Cortex-A720 cores, 2 Dec. Vulkan: 19 Dec. No CPU run for MiniCPM5.</text>
 </svg>
