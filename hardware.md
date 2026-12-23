@@ -19,7 +19,7 @@ If yours resets under load, check the power supply first.
 
 ## Memory bandwidth
 
-Expect about 40 GB/s from the CPU and 40 to 49 GB/s from the GPU (clpeak), not the 96 GB/s on the spec sheet. The limit is the link between the CPU cluster and the interconnect. This sets the ceiling for LLM decode on both. These figures are from before the switch to DDR 6400. The individual results are in [benchmarks/](benchmarks/README.md#memory-bandwidth-and-gpu-peak-2-december).
+Expect about 40 GB/s from the CPU and 40 to 49 GB/s from the GPU (clpeak), not the 96 GB/s on the spec sheet. For the CPU, the limit looks like the path from the CPU cluster through the interconnect. I haven't proven what limits GPU-only decode. These figures are from before the switch to DDR 6400. The individual results are in [benchmarks/](benchmarks/README.md#memory-bandwidth-and-gpu-peak-2-december).
 
 ### Going past 40 GB/s
 
@@ -27,7 +27,7 @@ A Radxa forum post, [Breaking the 40 GB/s Wall](https://forum.radxa.com/t/breaki
 
 With patched firmware (6400 MT/s with the divider unlocked, CI-700 at 1900 MHz and every voltage rail at 980 mV or less), the author reports 50.5 GB/s from the CPU, about 72 GB/s from the CPU and GPU together, and the Mali running at 1.5 GHz. They didn't publish LLM results.
 
-I haven't tried it. It means patching the firmware by hand, and the author advises against attempting it without an external 1.8 V SPI flash programmer to recover a board that won't boot. LLM decode wouldn't scale one for one either: Qwen3.6 decode uses about 25 GB/s here, and much of the remaining time goes on small MoE kernels rather than bandwidth.
+I haven't tried it. It means patching the firmware by hand, and the author advises against attempting it without an external 1.8 V SPI flash programmer to recover a board that won't boot. LLM decode wouldn't scale one for one either: an older estimate from bytes per token put Qwen3.6 decode at about 25 GB/s here (not a hardware counter measurement), and much of the remaining time looked to go on small MoE kernels rather than bandwidth.
 
 ## NPU
 
