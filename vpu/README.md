@@ -85,7 +85,7 @@ HEVC goes through a CIX-only extension: the application has to pass the raw SPS 
 
 ### Encode
 
-120 frames of testsrc2, CBR 8 Mb/s, GOP 120, best of three valid runs, same host load. The VA-API column uses Debian's ffmpeg on the plain upstream driver. The v4l2m2m column uses FFmpeg master on the patched driver.
+120 frames of testsrc2, CBR with an 8 Mb/s target, GOP 120, best of three valid runs, same host load. The VA-API column uses Debian's ffmpeg on the plain upstream driver. The v4l2m2m column uses FFmpeg master on the patched driver.
 
 | | VA-API | v4l2m2m |
 |---|---|---|
@@ -100,7 +100,7 @@ HEVC goes through a CIX-only extension: the application has to pass the raw SPS 
 
 ### Transcode
 
-Same size, H.264 to HEVC, 8 Mb/s:
+Same size, H.264 to HEVC, 8 Mb/s target (actual HEVC output was 8.78 to 8.84 Mb/s from v4l2m2m and 8.05 to 8.10 Mb/s from VA-API, so these compare equal targets, not equal actual bitrates):
 
 - Passing decoded surfaces straight to the encoder (the zero-copy path) failed on every run after 10 to 40 frames with "Failed to get free buffer from capture port", even with 16 extra surfaces. The 1080p output was also 1920x1088.
 - Downloading and re-uploading each frame works: 240 fps at 3.3 ms of CPU per frame for 1080p, and 42 fps at 18 to 24 ms for 4K. v4l2m2m managed 274 fps at 1.7 ms, and 56 fps at 9 to 11 ms.
@@ -112,7 +112,7 @@ Same size, H.264 to HEVC, 8 Mb/s:
 
 ### CIX's unit tests
 
-The VPU and VA-API parts of [cix_opensource__cix_unit_test](https://github.com/cixtech/cix_opensource__cix_unit_test) (branch `cix_p1_k6.6_master`) pass on the plain upstream driver: `cix_vaapi_test` decodes H.264, HEVC 8-bit and 10-bit and VP9 bit-exact, and the libcme capability, mode and resize tests pass. The repo has no reference numbers to compare against.
+The VPU and VA-API parts of [cix_opensource__cix_unit_test](https://github.com/cixtech/cix_opensource__cix_unit_test) (branch `cix_p1_k6.6_master`) pass on the plain upstream driver. `cix_vaapi_test`'s decoded H.264, HEVC 8-bit and 10-bit and VP9 frames all match the software decoder's frames as a set, but for H.264 and HEVC only 81 and 76 of the 300 frames came out in the same position, so display order needs checking separately. The libcme capability, mode and resize tests pass. The repo has no reference numbers to compare against.
 
 The scripts for these runs are `scripts/vaenc.sh`, `vaxcode.sh` and `vadec.sh`.
 
