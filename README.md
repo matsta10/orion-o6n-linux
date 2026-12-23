@@ -63,7 +63,7 @@ On ACPI boots the VPU driver loads before the SCMI performance domain is ready, 
 ## Quick start
 
 1. **BIOS.** [Check the power supply and BIOS settings](hardware.md).
-2. **Kernel.** Build the patched kernel with `kernel/config-7.3.6-cix3`, install the image and headers debs, and keep the old kernel in GRUB. Beware that `grub-reboot` never clears itself when `/boot` is on LVM. [kernel/](kernel/)
+2. **Kernel.** Build the patched kernel with `kernel/config-7.3.6-cix4`, install the image and headers debs, and keep the old kernel in GRUB. Beware that `grub-reboot` never clears itself when `/boot` is on LVM. [kernel/](kernel/)
 3. **GPU.** Build kbase with the meta-cix patches and `gpu/kbase-7.3-fixes.patch`, install all three modules and `mali_csffw.bin`, blacklist panthor, pin devfreq to `performance`. [gpu/](gpu/)
 4. **Container.** Pass `/dev/mali0`, `/dev/dma_heap/system`, `/dev/video0` and `/dev/video1` through to the LXC. [proxmox/](proxmox/)
 5. **llama.cpp.** Apply `llama.cpp/mali-g720.patch`, build with Vulkan, and always run with `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` pointing at the CIX driver. Check `test-backend-ops` counts after any change. [llama.cpp/](llama.cpp/)
