@@ -48,7 +48,7 @@ This repo has no CIX or Arm binaries. Get them yourself:
 
 - `mali_csffw.bin` (GPU firmware) and the r54p1 userspace (`libmali.so`): `cix-gpu-umd_2.0.0_arm64.deb` from [radxa-pkg/cix-prebuilt, release 26Q2-2607](https://github.com/radxa-pkg/cix-prebuilt/releases/tag/26Q2-2607).
 - The VPU firmware (`*.fwb`): `firmware-binaries/` in [cixtech/cix_opensource__vpu_driver](https://github.com/cixtech/cix_opensource__vpu_driver).
-- CIX's FFmpeg build.
+- CIX's FFmpeg 7.1.2 build (`cix-ffmpeg` and the `cix-libav*` packages) from the Debian 13 pool of CIX's apt repo, see the [CIX PPA manual](https://github.com/cixtech/cix-developer-docs/wiki/CIX-PPA-User-Manual-(Open%E2%80%90Source-Driver-Edition)). My copy is the repack in [ncz-os/cix-installer](https://gitlab.com/ncz-os/cix-installer) (`assets/cix-mm/bundle.tgz`), which adds the Debian libraries it needs.
 
 ## Repository layout
 

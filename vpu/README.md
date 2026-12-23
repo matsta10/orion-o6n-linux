@@ -42,7 +42,9 @@ Not DKMS: rebuild after every kernel change. After the reboot `/dev/video0` is t
 
 Debian's encoder fails on an NV12 plane layout mismatch (`MVX if: Buffer plane too small` in dmesg). gonciarz's single-buffer-formats patch (below) fixes it: with that patch Debian's hevc_v4l2m2m encode goes from PSNR 9.3 dB to 45.2 dB and the dmesg errors stop. The catch is that it breaks CIX's FFmpeg, see below.
 
-I keep CIX's FFmpeg in `/opt/cix-ffmpeg` in the container with a small wrapper, so it doesn't clash with Debian's:
+CIX publishes it as `cix-ffmpeg` 7.1.2 plus `cix-libavcodec61`, `cix-libavformat61` and `cix-libavutil59` in the Debian 13 pool of its apt repo ([setup instructions](https://github.com/cixtech/cix-developer-docs/wiki/CIX-PPA-User-Manual-(Open%E2%80%90Source-Driver-Edition))). I used the repack from [ncz-os/cix-installer](https://gitlab.com/ncz-os/cix-installer) (`assets/cix-mm/bundle.tgz`, extracted by its `post-install/83-vpu-ffmpeg.sh`), which bundles the extra Debian libraries it needs. As far as I can tell CIX hasn't published the source for its 7.1.2 changes yet; its public patch repo only covers 5.1.7.
+
+I keep it in `/opt/cix-ffmpeg` in the container with a small wrapper, so it doesn't clash with Debian's:
 
 ```sh
 #!/bin/sh
