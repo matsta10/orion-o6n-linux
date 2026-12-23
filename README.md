@@ -1,8 +1,6 @@
 # Linux on the Radxa Orion O6N
 
-I run Proxmox VE on a 32 GB Orion O6N (CIX P1), with the Mali-G720 GPU and video hardware passed through to an unprivileged LXC. These are my patches, config files and build notes for one board.
-
-My [Mali patch](llama.cpp/) took Qwen3.6-35B-A3B from **13.5 to 75.6 tokens/s** on prompts and **11.1 to 16.6 tokens/s** on generation. A 15,000-token prompt took just over 4½ minutes on the GPU, compared with 20 minutes on the CPU.
+Most of the llama.cpp benchmarks I found for the CIX P1 used the CPU. I wanted to see what the Mali-G720 could do and stay close to mainline Linux. I built Linux 7.3.6 with patches from CIX and Armbian, tested newer GPU drivers and [tuned llama.cpp for Mali](llama.cpp/).
 
 > **Power:** Use a 12 V barrel-jack supply rated for at least 65 W. On a 30 W USB-C port my board reset under load without logging a thing. See [hardware.md](hardware.md).
 
@@ -12,7 +10,7 @@ My [Mali patch](llama.cpp/) took Qwen3.6-35B-A3B from **13.5 to 75.6 tokens/s** 
 
 ![Upstream vs patched Vulkan on the same llama.cpp revision. Qwen3.6 processed prompts 5.6× as fast and generated text 49% faster. MiniCPM5 processed prompts 3.3× as fast and generated text 9% faster.](benchmarks/orion-benchmarks.svg)
 
-With `llama-server`, an 8,000-token prompt took 2 min 2 s on the GPU and 6 min 29 s on eight Cortex-A720 cores. The CPU handled a short prompt faster (1.1 s vs 2.5 s).
+With Qwen3.6-35B-A3B in `llama-server`, the GPU processed a 15,000-token prompt in **4 min 35 s**. Eight Cortex-A720 cores took **20 min 14 s**. The CPU was quicker on a short prompt (1.1 s vs 2.5 s).
 
 [Benchmarks, commands and available logs](benchmarks/) cover the CPU comparison on 2 December and the Vulkan builds on 19 December.
 
@@ -33,19 +31,19 @@ For 4K HEVC to H.264, CIX managed 69 fps but added four extra lines to the pictu
 
 Allow about 10% variation on a busy host. [Encoder defaults and quality results](vpu/) differ between builds.
 
-## What works
+## My setup
+
+I run Proxmox VE on the 32 GB board. I ran the LLM and video tests in an unprivileged LXC with the GPU and VPU passed through.
 
 | Area | State |
 |---|---|
-| Kernel | 7.3.6 with CIX's `patches-7.3` and ten Armbian `cix-7.3` patches, booted through ACPI on BIOS 1.3.3. See [kernel/](kernel/) |
-| GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver. See [gpu/](gpu/) |
+| Boot | BIOS 1.3.3 in ACPI mode |
+| GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver. |
 | GPU clocks | devfreq works under kbase: 6 OPPs from 72 MHz to 1 GHz, pinned to `performance` |
-| llama.cpp | Vulkan with the [Mali patch](llama.cpp/) |
-| Video | Hardware encoding and decoding with [patched amvx and FFmpeg](vpu/) |
-| Containers | `/dev/mali0`, `/dev/dma_heap/system` and `/dev/video0`/`video1` in an unprivileged LXC. See [proxmox/](proxmox/) |
-| RAM | DDR 6400 set in the BIOS, trains and runs fine |
+| RAM | DDR 6400 in the BIOS. The LLM tests ran at the default memory speed |
 | Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
-| Audio | ALSA detects three I2S playback devices on `cix_sky1`. I haven't tested playback |
+| Audio | ALSA detects three I2S playback devices on `cix_sky1` |
+| Untested | Audio playback, NPU and suspend |
 
 ## Known issues
 
@@ -62,18 +60,14 @@ I left cooperative matrices off in the [Mali patch](llama.cpp/). Integer dot pro
 
 On ACPI boots the VPU driver loads before the SCMI performance domain is ready, so clock scaling stays off. [Encode speeds](vpu/) matched what I got with the `performance` governor.
 
-I haven't tested the NPU or suspend.
-
 ## Quick start
 
-The order I'd do it in on a fresh board:
-
-1. **Power and BIOS.** 12 V barrel supply, BIOS in ACPI mode. [hardware.md](hardware.md)
-2. **Kernel.** Build 7.3.6 with the listed patches and `kernel/config-7.3.6-cix3`, install the image and headers debs, and keep the old kernel in GRUB. Beware that `grub-reboot` never clears itself when `/boot` is on LVM. [kernel/](kernel/)
+1. **BIOS.** [Check the power supply and BIOS settings](hardware.md).
+2. **Kernel.** Build the patched kernel with `kernel/config-7.3.6-cix3`, install the image and headers debs, and keep the old kernel in GRUB. Beware that `grub-reboot` never clears itself when `/boot` is on LVM. [kernel/](kernel/)
 3. **GPU.** Build kbase with the meta-cix patches and `gpu/kbase-7.3-fixes.patch`, install all three modules and `mali_csffw.bin`, blacklist panthor, pin devfreq to `performance`. [gpu/](gpu/)
-4. **Container.** Pass the device nodes through and set up the memory watchdog. [proxmox/](proxmox/)
+4. **Container.** Pass `/dev/mali0`, `/dev/dma_heap/system`, `/dev/video0` and `/dev/video1` through to the LXC. [proxmox/](proxmox/)
 5. **llama.cpp.** Apply `llama.cpp/mali-g720.patch`, build with Vulkan, and always run with `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` pointing at the CIX driver. Check `test-backend-ops` counts after any change. [llama.cpp/](llama.cpp/)
-6. **VPU.** Copy the firmware and build amvx and FFmpeg master with the patches in this repo. Never `rmmod` the stock module. [vpu/](vpu/)
+6. **VPU.** Copy the firmware and build amvx and FFmpeg master with the patches in this repo. [vpu/](vpu/)
 
 ## Firmware and userspace drivers
 
@@ -81,20 +75,6 @@ You'll need to download these separately.
 
 - `mali_csffw.bin` (GPU firmware) and the r54p1 userspace (`libmali.so`): `cix-gpu-umd_2.0.0_arm64.deb` from [radxa-pkg/cix-prebuilt, release 26Q2-2607](https://github.com/radxa-pkg/cix-prebuilt/releases/tag/26Q2-2607).
 - The VPU firmware (`*.fwb`): `firmware-binaries/` in [cixtech/cix_opensource__vpu_driver](https://github.com/cixtech/cix_opensource__vpu_driver).
-
-For comparison only, I used CIX's FFmpeg 7.1.2 build (`cix-ffmpeg` and the `cix-libav*` packages) from the Debian 13 pool of CIX's apt repo. See the [CIX PPA manual](https://github.com/cixtech/cix-developer-docs/wiki/CIX-PPA-User-Manual-(Open%E2%80%90Source-Driver-Edition)). My copy is the repack in [ncz-os/cix-installer](https://gitlab.com/ncz-os/cix-installer) (`assets/cix-mm/bundle.tgz`), which adds the Debian libraries it needs.
-
-## Repository layout
-
-| Path | What |
-|---|---|
-| `hardware.md` | power supply, BIOS settings, memory bandwidth |
-| `benchmarks/` | before and after results for llama.cpp, the CPU, memory bandwidth and the VPU, with raw output |
-| `kernel/` | sources, patch list, build steps, the full `.config`, the GRUB on LVM gotcha |
-| `gpu/` | kbase build, `kbase-7.3-fixes.patch`, modprobe and module-load config, devfreq service, Vulkan ICD file |
-| `llama.cpp/` | the Mali patch, benchmark numbers, the `test-backend-ops` lesson |
-| `vpu/` | amvx build, the rmmod guard patch, FFmpeg notes, encode and decode speeds |
-| `proxmox/` | LXC device lines, GPU memory and OOM notes, the host watchdog |
 
 ## Credits
 
