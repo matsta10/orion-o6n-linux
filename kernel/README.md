@@ -69,7 +69,7 @@ make -j"$(nproc)" bindeb-pkg KDEB_PKGVERSION=7.3.6-4
 dpkg -i ../linux-image-7.3.6-cix4_7.3.6-4_arm64.deb ../linux-headers-7.3.6-cix4_7.3.6-4_arm64.deb
 ```
 
-The headers package matters: the GPU and VPU modules are built against `/usr/src/linux-headers-7.3.6-cix4`. Neither is DKMS, so **after any kernel change, rebuild both** (see `gpu/` and `vpu/`). A new kernel without them boots fine and silently has no GPU compute and no `/dev/video*`.
+The headers package matters: the GPU and VPU modules are built against `/usr/src/linux-headers-7.3.6-cix4`. Install the matching headers for each new kernel. DKMS can then rebuild the [GPU](../gpu/dkms/) and [VPU](../vpu/dkms/) modules if you've registered both packages. Otherwise rebuild them by hand. A new kernel without them boots fine and silently has no GPU compute and no `/dev/video*`.
 
 Kernel command line: CIX's README requires `clk_ignore_unused`. The board must be in ACPI mode (BIOS: Device Manager > O/S Hardware Description Selection > ACPI).
 

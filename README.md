@@ -56,7 +56,7 @@ I run Proxmox VE on the 32 GB O6N (CIX P1). I ran the LLM and video tests in an 
 
 - **Don't unload the stock `amvx` module.** On my board `rmmod amvx` triggered a kernel oops and `panic_on_oops` rebooted the host. I could unload and reload it safely with the [guard patch](vpu/amvx-rmmod-guard.patch).
 - **Load one large model at a time.** On this setup, [Mali allocations bypass the LXC memory limit](proxmox/#gpu-memory-ignores-the-containers-memory-limit). Loading two models exhausted the host's RAM twice. I now run a [watchdog](proxmox/).
-- Rebuild the GPU and VPU modules after each kernel update. Neither uses DKMS.
+- For automatic rebuilds after kernel updates, set up DKMS for the [GPU](gpu/dkms/) and [VPU](vpu/dkms/). Otherwise rebuild both by hand.
 - Use [patched FFmpeg master](vpu/) with the patched `amvx` driver. [CIX's FFmpeg 7.1.2 produced corrupt video](benchmarks/#stock-vs-gonciarzs-patches-23-december) with the patched driver.
 
 ### Driver notes
