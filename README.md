@@ -1,10 +1,10 @@
 # Linux on the Radxa Orion O6N
 
-I wanted to get my Orion O6N closer to mainline Linux and run llama.cpp on the Mali-G720. Radxa OS was getting dated, and the latest [Sky1 Linux](https://github.com/orgs/Sky1-Linux/repositories) updates I could find were from March 2026.
+I wanted to get my Orion O6N closer to mainline Linux and run llama.cpp on the Mali-G720. When I started, the latest stable [Radxa OS image](https://github.com/radxa-build/radxa-orion-cix-p1/releases/tag/rsdk-r1) dated from December 2025 and shipped with [Linux 6.6.89](https://github.com/radxa-build/radxa-orion-cix-p1/releases/download/rsdk-r1/radxa-orion-cix-p1_bookworm_gnome_r1.manifest). The last [Sky1 Linux](https://github.com/orgs/Sky1-Linux/repositories) updates I could find were from March 2026.
 
 I found newer drivers and patches scattered across GitHub and the Radxa forums. These are the ones I got working together on Linux 7.3.6, along with my changes to llama.cpp and FFmpeg.
 
-> **Power:** Use a 12 V barrel-jack supply rated for at least 65 W. On a 30 W USB-C port my board reset under load without logging a thing. See [hardware.md](hardware.md).
+> **Power:** [Radxa recommends at least 65 W](https://docs.radxa.com/en/orion/o6n). My board [reset under load](hardware.md) on a 30 W USB-C port with a 12 V trigger cable. A dedicated 12 V barrel supply fixed it.
 
 ## Results
 
@@ -12,15 +12,15 @@ I found newer drivers and patches scattered across GitHub and the Radxa forums. 
 
 ![Qwen3.6 prompt processing and generation in tokens/s. CPU 61.6 and 14.3, upstream Vulkan 13.49 and 11.10, patched Vulkan 75.58 and 16.58. MiniCPM5 gained 3.3× on prompts and 9% on generation over upstream Vulkan.](benchmarks/orion-benchmarks.svg)
 
-In `llama-server`, Qwen3.6-35B-A3B processed a 15,000-token prompt in **4 min 35 s on the GPU** and **20 min 14 s on eight Cortex-A720 cores**. The CPU was quicker on a short prompt (1.1 s vs 2.5 s).
+In my [`llama-server` tests](benchmarks/#real-requests-through-llama-server-2-december), Qwen3.6-35B-A3B processed a 15,000-token prompt in **4 min 35 s on the GPU** and **20 min 14 s on eight Cortex-A720 cores**. The CPU was quicker on a short prompt (1.1 s vs 2.5 s).
 
-For the chart I tested the same llama.cpp revision with and without the Mali patch. The [CPU figures](benchmarks/) came from an earlier build and a different Qwen model file.
+The chart compares [two Vulkan builds](benchmarks/#upstream-master-vs-the-mali-patch-19-december) of the same llama.cpp revision. The [CPU figures](benchmarks/#qwen36-35b-a3b-cpu-vs-stock-vs-patched-2-december) came from an earlier build and a different Qwen model file.
 
-[Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. My `llama-bench` result was roughly double at 16.6 tokens/s.
+[Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. I measured 16.6 tokens/s in `llama-bench`. The tests used different workloads.
 
 ### Hardware video
 
-I compared CIX's FFmpeg 7.1.2 and stock driver with [patched FFmpeg master and amvx](vpu/). Figures are frames per second, best of three.
+I compared CIX's FFmpeg 7.1.2 and stock driver with [patched FFmpeg master and amvx](vpu/#mainline-ffmpeg-vs-cixs-ffmpeg). Figures are frames per second, best of three.
 
 | Test | CIX | Patched | Change |
 |---|---:|---:|---:|
@@ -44,9 +44,9 @@ I run Proxmox VE on the 32 GB O6N (CIX P1). I ran the LLM and video tests in an 
 | Area | State |
 |---|---|
 | Boot | BIOS 1.3.3 in ACPI mode |
-| Kernel | Mainline 7.3.6 with CIX's patch set and 15 Armbian patches |
+| Kernel | Linux 7.3.6 with [89 CIX patches and 15 Armbian patches](kernel/#sources) |
 | GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver |
-| GPU clocks | 72 MHz to 1 GHz across six clock speeds, governor set to `performance` |
+| GPU clocks | 1 GHz during benchmarks with the [`performance` governor](gpu/#the-devfreq-governor) |
 | RAM | DDR 6400 in the BIOS. The LLM tests ran at the default memory speed |
 | Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
 | Audio | ALSA detects three I2S playback devices on `cix_sky1` |
@@ -55,17 +55,17 @@ I run Proxmox VE on the 32 GB O6N (CIX P1). I ran the LLM and video tests in an 
 ## Known issues
 
 - **Don't unload the stock `amvx` module.** On my board `rmmod amvx` triggered a kernel oops and `panic_on_oops` rebooted the host. I could unload and reload it safely with the [guard patch](vpu/amvx-rmmod-guard.patch).
-- **Load one large model at a time.** GPU allocations don't count towards the LXC memory limit. Loading two models exhausted the host's RAM twice. I now run a [watchdog](proxmox/).
+- **Load one large model at a time.** On this setup, [Mali allocations bypass the LXC memory limit](proxmox/#gpu-memory-ignores-the-containers-memory-limit). Loading two models exhausted the host's RAM twice. I now run a [watchdog](proxmox/).
 - Rebuild the GPU and VPU modules after each kernel update. Neither uses DKMS.
-- Use [patched FFmpeg master](vpu/) with the patched `amvx` driver. CIX's FFmpeg needs the stock driver for encoding.
+- Use [patched FFmpeg master](vpu/) with the patched `amvx` driver. [CIX's FFmpeg 7.1.2 produced corrupt video](benchmarks/#stock-vs-gonciarzs-patches-23-december) with the patched driver.
 
 ### Driver notes
 
-On Debian 13 with Mesa 25.0.7, llama.cpp fell back to the CPU. Mesa 26.3.1's PanVK found the G720, but Qwen3-4B generated just 0.7 tokens/s and I saw Panthor timeouts during prompt processing.
+On Debian 13 with Mesa 25.0.7, llama.cpp fell back to the CPU. Mesa 26.3.1's PanVK found the G720, but [Qwen3-4B generated just 0.7 tokens/s](benchmarks/#qwen3-4b-panvk-vs-cix-blob-vs-patched-1-december) and I saw Panthor timeouts during prompt processing.
 
 I left cooperative matrices off in the [Mali patch](llama.cpp/). Integer dot products were faster in my tests on r54p1.
 
-On ACPI boots the VPU driver loads before the SCMI performance domain is ready, so clock scaling stays off. [Encode speeds](vpu/) matched what I got with the `performance` governor.
+On ACPI boots the VPU driver loads before the SCMI performance domain is ready, so clock scaling stays off. [Encode speeds](benchmarks/#vpu-dvfs-governors-23-december) matched what I got with the `performance` governor.
 
 ## Quick start
 
