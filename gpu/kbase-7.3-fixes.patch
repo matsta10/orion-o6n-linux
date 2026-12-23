@@ -1,0 +1,41 @@
+diff -ruN -x .git -x '*.orig' -x '*.rej' a/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_devfreq.c b/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_devfreq.c
+--- a/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_devfreq.c
++++ b/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_devfreq.c
+@@ -769,10 +769,11 @@
+ 	* ipa power model ops only after it is an EM device.
+ 	*/
+ #if IS_ENABLED(CONFIG_CIX_SCMI_ENERGY_MODEL)
+-	err = cix_scmi_register_em(kbdev->dev, kbdev->sky1_perf_dev);
+-	if(err) {
+-		dev_err(kbdev->dev, "Failed to register Energy Model (%d)", err);
+-		goto cooling_reg_failed;
++	/* cixtech 7.3 kernel has the 1-arg API; EM is only for thermal power accounting, so non-fatal */
++	err = cix_scmi_register_em(kbdev->dev);
++	if (err) {
++		dev_warn(kbdev->dev, "Energy Model not registered (%d), continuing", err);
++		err = 0;
+ 	}
+ #endif /* CONFIG_CIX_SCMI_ENERGY_MODEL */
+ 
+diff -ruN -x .git -x '*.orig' -x '*.rej' a/drivers/gpu/arm/midgard/platform/sky1/mali_kbase_config_sky1.c b/drivers/gpu/arm/midgard/platform/sky1/mali_kbase_config_sky1.c
+--- a/drivers/gpu/arm/midgard/platform/sky1/mali_kbase_config_sky1.c	2026-12-02 00:33:16.431469337 +0000
++++ b/drivers/gpu/arm/midgard/platform/sky1/mali_kbase_config_sky1.c	2026-12-01 14:08:49.292870915 +0000
+@@ -430,7 +430,8 @@
+ 	unsigned long lowest_freq_khz = DEFAULT_REF_TIMEOUT_FREQ_KHZ;
+ 	unsigned long found_lowest_freq = 0;
+ 
+-	err = scmi_device_opp_table_parse(kbdev->sky1_perf_dev);
++	/* on cixtech 7.3 the scmi perf genpd attach_dev callback already populated the OPPs */
++	err = dev_pm_opp_get_opp_count(kbdev->sky1_perf_dev) > 0 ? 0 : -ENODEV;
+ 	if (err) {
+ 		dev_err(kbdev->dev, "Failed to parse opp table from scmi, err = %d.\n", err);
+ 		return err;
+@@ -466,6 +467,8 @@
+ 		sky1_gpu_set_devfreq_table(kbdev, i, freq, volt);
+ 		dp->freq_table[i] = freq;
+ 
++		/* panthor leaves its voltage-less OPPs on the device after rmmod; reuse them */
++		dev_pm_opp_remove(kbdev->dev, freq);
+ 		err = dev_pm_opp_add(kbdev->dev, freq, volt);
+ 		if (err) {
+ 			dev_err(kbdev->dev, "failed to add opp %luHz\n", freq);

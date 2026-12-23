@@ -1,0 +1,10 @@
+# /etc/systemd/system/llm-memwd.service (on the Proxmox host)
+[Unit]
+Description=Kill llama-server when host memory is low
+
+[Service]
+ExecStart=/usr/local/bin/llm-memwd.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,184 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 0bfefc3..503e731 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -1274,9 +1274,20 @@ static vk_fa_tuning_params get_fa_tuning_params_scalar(const vk_device& device,
+ 
+     // With head sizes above 128, 16 rows per workgroup spill registers on Qualcomm and run about
+     // 40x slower; at large KV a single dispatch can then exceed the Windows GPU timeout.
+-    if (device->vendor_id == VK_VENDOR_ID_QUALCOMM && (hsk > 128 || hsv > 128)) {
++    // Mali-G720 (local): same spill at hsk=256, 8 rows is +72% pp1024 at d8192.
++    if ((device->vendor_id == VK_VENDOR_ID_QUALCOMM || device->vendor_id == 0x13B5) && (hsk > 128 || hsv > 128)) {
+         result.block_rows = std::min(result.block_rows, 8u);
+     }
++    if (device->vendor_id == 0x13B5 && n_rows > 1) { // local: Mali scalar FA tuning knobs (unset = upstream behaviour)
++        auto e = [](const char * n, uint32_t & v) { if (const char * s = getenv(n)) v = (uint32_t)atoi(s); };
++        e("GGML_VK_MALI_FA_BR", result.block_rows);
++        e("GGML_VK_MALI_FA_BC", result.block_cols);
++        e("GGML_VK_MALI_FA_RS", result.row_split);
++        e("GGML_VK_MALI_FA_WG", result.workgroup_size);
++        e("GGML_VK_MALI_FA_DS", result.d_split);
++        { uint32_t ss = result.shmem_staging; e("GGML_VK_MALI_FA_SS", ss); result.shmem_staging = ss; }
++        if (result.shmem_staging && !ggml_vk_flash_attn_scalar_shmem_support(device, result, hsk, hsv, f32acc, k_type, v_type)) result.shmem_staging = 0;
++    }
+ 
+     // On AMD RDNA, for small head sizes and big batch size the shader uses few registers, so too many subgroups get scheduled
+     // at once and end up thrashing the cache. Fix this by setting a large (unused) shmem buffer that reduces occupancy.
+@@ -2151,6 +2162,25 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             l_warptile = { 256, 128, 128, 16, mm_warp_8, 64, 2, tm_m, tn_m, tk_m, mm_warp_8 };
+             l_warptile_mmq = l_warptile_mmq_int = { 256, 128, 128, 32, mm_warp_8, 64, 2, tm_m, tn_m, tk_m, mm_warp_8 };
+             l_warptile_mmq_int_k = { 256, 128, 128, 32, mm_warp_16, 64, 1, 4, 2, 1, mm_warp_16 };
++        } else if (device->vendor_id == 0x13B5) {
++            // local: Mali (subgroup 16) tiles. m_ only: l_/s_ wg_denoms are 128/32
++            // swept on G720 MC10 r54p1 (Qwen3.6 pp512); the _int tiles are the ones used (int dot). WMITER=1 cuts registers.
++            m_warptile_mmq = { 256, 64, 64, 32, 16, 16, 2, 2, 2, 1, 16 };
++            m_warptile_mmq_int = { 256, 64, 64, 32, 16, 16, 1, 2, 2, 1, 16 };    // 591 -> 636 GFLOPS
++            m_warptile_mmqid = { 256, 64, 64, 32, 16, 16, 2, 2, 2, 1, 16 };
++            m_warptile_mmqid_int = { 128, 128, 16, 32, 16, 16, 1, 2, 1, 1, 16 }; // 177 -> 360 GFLOPS; BN=16 ~ rows/expert at ub512, needs wg_denoms {128,16} (set at tc_mmqid_int)
++            // local: env overrides for tuning sweeps; BM/BN must stay 64 (m_ wg_denoms)
++            auto mali_env = [](const char * name, std::vector<uint32_t> & t) {
++                const char * e = getenv(name);
++                if (!e) return;
++                std::vector<uint32_t> v; char * end; const char * c = e;
++                while (*c) { v.push_back((uint32_t)strtoul(c, &end, 10)); c = *end ? end + 1 : end; }
++                if (v.size() == 11) t = v;
++            };
++            mali_env("GGML_VK_MALI_MMQ", m_warptile_mmq);
++            mali_env("GGML_VK_MALI_MMQ_INT", m_warptile_mmq_int);
++            mali_env("GGML_VK_MALI_MMQID", m_warptile_mmqid);
++            mali_env("GGML_VK_MALI_MMQID_INT", m_warptile_mmqid_int);
+         } else if (device->vendor_id == VK_VENDOR_ID_QUALCOMM && device->coopmat_support) {
+             m_warptile     = { 64, 64, 64, 16, 64, 64, 1, tm_l, tn_l, tk_l, 64 };
+             m_warptile_mmq = { 64, 64, 64, 32, 64, 64, 1, tm_m, tn_m, tk_m, 64 };
+@@ -3079,7 +3109,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+ #undef X_SG_ID_SUB
+ #if defined(GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT)
+                 if (device->integer_dot_product) {
+-                    std::vector<vk_tile_config> tc_mmqid_int = {{s_warptile_mmqid_int, s_mmq_wg_denoms, s_align}, {m_warptile_mmqid_int, m_mmq_wg_denoms, m_align}, {l_warptile_mmqid_int, l_mmq_wg_denoms, l_align}};
++                    auto mmqid_int_denoms = m_mmq_wg_denoms;
++                    if (device->vendor_id == 0x13B5) mmqid_int_denoms = { 128, 16, 1 }; // local: Mali tall-narrow MoE tile, see m_warptile_mmqid_int
++                    if (device->vendor_id == 0x13B5 && getenv("GGML_VK_MALI_ID_BN")) mmqid_int_denoms[1] = atoi(getenv("GGML_VK_MALI_ID_BN")); // local: tuning
++                    if (device->vendor_id == 0x13B5 && getenv("GGML_VK_MALI_ID_BM")) mmqid_int_denoms[0] = atoi(getenv("GGML_VK_MALI_ID_BM"));
++                    std::vector<vk_tile_config> tc_mmqid_int = {{s_warptile_mmqid_int, s_mmq_wg_denoms, s_align}, {m_warptile_mmqid_int, mmqid_int_denoms, m_align}, {l_warptile_mmqid_int, l_mmq_wg_denoms, l_align}};
+                     std::vector<vk_tile_config> tc_mmqid_int_k = {{s_warptile_mmqid_int_k, s_mmq_wg_denoms, s_align}, {m_warptile_mmqid_int_k, m_mmq_wg_denoms, m_align}, {l_warptile_mmqid_int_k, l_mmq_wg_denoms, l_align}};
+                     sg_create_mmq({GGML_TYPE_Q2_0, GGML_TYPE_Q8_1, true, false}, tc_mmqid_int, "matmul_id_subgroup_q2_0_q8_1", matmul_id_subgroup_q2_0_q8_1_len, matmul_id_subgroup_q2_0_q8_1_data, sizeof(vk_mat_mat_id_push_constants), mul_mat_id_param_count, mul_mat_subgroup_size);
+                     sg_create_mmq({GGML_TYPE_Q4_0, GGML_TYPE_Q8_1, true, false}, tc_mmqid_int, "matmul_id_subgroup_q4_0_q8_1", matmul_id_subgroup_q4_0_q8_1_len, matmul_id_subgroup_q4_0_q8_1_data, sizeof(vk_mat_mat_id_push_constants), mul_mat_id_param_count, mul_mat_subgroup_size);
+@@ -3116,7 +3150,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+ #undef X_SG_ID
+ #if defined(GGML_VULKAN_INTEGER_DOT_GLSLC_SUPPORT)
+                 if (device->integer_dot_product) {
+-                    std::vector<vk_tile_config> tc_mmqid_int = {{s_warptile_mmqid_int, s_mmq_wg_denoms, s_align}, {m_warptile_mmqid_int, m_mmq_wg_denoms, m_align}, {l_warptile_mmqid_int, l_mmq_wg_denoms, l_align}};
++                    auto mmqid_int_denoms = m_mmq_wg_denoms;
++                    if (device->vendor_id == 0x13B5) mmqid_int_denoms = { 128, 16, 1 }; // local: Mali tall-narrow MoE tile, see m_warptile_mmqid_int
++                    if (device->vendor_id == 0x13B5 && getenv("GGML_VK_MALI_ID_BN")) mmqid_int_denoms[1] = atoi(getenv("GGML_VK_MALI_ID_BN")); // local: tuning
++                    if (device->vendor_id == 0x13B5 && getenv("GGML_VK_MALI_ID_BM")) mmqid_int_denoms[0] = atoi(getenv("GGML_VK_MALI_ID_BM"));
++                    std::vector<vk_tile_config> tc_mmqid_int = {{s_warptile_mmqid_int, s_mmq_wg_denoms, s_align}, {m_warptile_mmqid_int, mmqid_int_denoms, m_align}, {l_warptile_mmqid_int, l_mmq_wg_denoms, l_align}};
+                     std::vector<vk_tile_config> tc_mmqid_int_k = {{s_warptile_mmqid_int_k, s_mmq_wg_denoms, s_align}, {m_warptile_mmqid_int_k, m_mmq_wg_denoms, m_align}, {l_warptile_mmqid_int_k, l_mmq_wg_denoms, l_align}};
+                     sg_create_mmq({GGML_TYPE_Q2_0, GGML_TYPE_Q8_1, true, false}, tc_mmqid_int, "matmul_id_q2_0_q8_1", matmul_id_q2_0_q8_1_len, matmul_id_q2_0_q8_1_data, sizeof(vk_mat_mat_id_push_constants), mul_mat_id_param_count);
+                     sg_create_mmq({GGML_TYPE_Q4_0, GGML_TYPE_Q8_1, true, false}, tc_mmqid_int, "matmul_id_q4_0_q8_1", matmul_id_q4_0_q8_1_len, matmul_id_q4_0_q8_1_data, sizeof(vk_mat_mat_id_push_constants), mul_mat_id_param_count);
+@@ -3301,6 +3339,12 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+         rm_stdq = 2;
+         rm_stdq_int = 2;
+     }
++    if (device->vendor_id == 0x13B5) { // local: Mali tuning knobs
++        rm_stdq = 2; // +2% decode
++        if (getenv("GGML_VK_MALI_RM_STDQ")) rm_stdq = atoi(getenv("GGML_VK_MALI_RM_STDQ"));
++        if (getenv("GGML_VK_MALI_RM_KQ")) rm_kq = atoi(getenv("GGML_VK_MALI_RM_KQ"));
++        if (getenv("GGML_VK_MALI_RM_STDQ_INT")) rm_stdq_int = atoi(getenv("GGML_VK_MALI_RM_STDQ_INT"));
++    }
+     const bool is_rdna3_or_4 = device->vendor_id == VK_VENDOR_ID_AMD && (device->architecture == AMD_RDNA3 || device->architecture == AMD_RDNA4);
+     // RDNA3/4 and NVIDIA except pre-Turing: use 4 rows for MUL_MAT_ID MMVQ.
+     auto const &rm_id = [&](uint32_t rows) {
+@@ -3312,7 +3356,7 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+     };
+     uint32_t rm_iq = 2 * rm_kq;
+ 
+-    const bool use_subgroups = device->subgroup_arithmetic;
++    const bool use_subgroups = device->subgroup_arithmetic; // local: CIX tip said disable on Mali, but on r54p1 subgroups are +5% decode
+     // The Imagination proprietary compiler rejects the subgroup-only dequant mul_mat_vec
+     // shaders that require a subgroup size >= 16; fall back to shared-memory reduction.
+     const bool is_imagination_proprietary =
+@@ -4182,9 +4226,11 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+             const bool gdn_packed_rows = S_V == 128u && device->vendor_id == VK_VENDOR_ID_NVIDIA &&
+                 gdn_subgroup_size == 32u && device->subgroup_arithmetic && device->subgroup_clustered;
+             uint32_t lanes_per_column;
+-            if (device->vendor_id == VK_VENDOR_ID_INTEL) {
++            if (device->vendor_id == VK_VENDOR_ID_INTEL || device->vendor_id == 0x13B5) { // local: Mali too (register spill at 2 lanes/col)
+                 // Intel Xe: full-width reduction (min rows/lane) ~10x over the COLS_PER_WG=8 rule.
+                 lanes_per_column = std::min(gdn_subgroup_size, S_V);
++                if (device->vendor_id == 0x13B5) lanes_per_column = std::min(8u, S_V); // local: Mali 2 cols/subgroup, +4.8% pp1024 d8192 (4 lanes spills)
++                if (device->vendor_id == 0x13B5) if (const char * e = getenv("GGML_VK_MALI_GDN_LPC")) lanes_per_column = (uint32_t)atoi(e); // local: Mali GDN columns/subgroup knob
+             } else if (S_V >= 128u && device->subgroup_clustered) {
+                 lanes_per_column = gdn_packed_rows ? 8u : std::max(1u, gdn_subgroup_size / 8u);
+             } else {
+@@ -5527,6 +5573,14 @@ vk_device ggml_vk_get_device(size_t idx) {
+                 device->mul_mat_id_m[i] = true;
+                 device->mul_mat_id_s[i] = true;
+                 break;
++            case 0x13B5: // local: ARM Mali, only the tuned m_ tile (l_ default is slow, see warptile branch)
++                device->mul_mat_l[i] = false;
++                device->mul_mat_m[i] = true;
++                device->mul_mat_s[i] = false;
++                device->mul_mat_id_l[i] = false;
++                device->mul_mat_id_m[i] = true;
++                device->mul_mat_id_s[i] = false;
++                break;
+ #endif
+             default:
+                 device->mul_mat_l[i] = true;
+@@ -5626,6 +5680,9 @@ vk_device ggml_vk_get_device(size_t idx) {
+             std::max(4u, (uint32_t)device->properties.limits.minStorageBufferOffsetAlignment);
+ 
+         device->mmvq_mode = 0;
++        if (device->vendor_id == 0x13B5) {
++            device->mmvq_mode = -1; // local: Mali decode 10.5 -> 12.2 t/s without int-dot matvec (q8_1 path slower here)
++        }
+         if (getenv("GGML_VK_DISABLE_MMVQ")) {
+             device->mmvq_mode = -1;
+         } else if (getenv("GGML_VK_FORCE_MMVQ")) {
+@@ -6354,6 +6411,10 @@ static vk_pipeline ggml_vk_get_dequantize_mul_mat_vec(ggml_backend_vk_context *
+         }
+     }
+ 
++    if (ctx->device->vendor_id == 0x13B5) { // local: Mali, 64-thread WG for small-M/long-K decode matvecs (measured per shape)
++        if ((k >= 4096 && m <= 4096) || (k >= 2048 && m <= 4096 && (a_type == GGML_TYPE_Q4_0 || a_type == GGML_TYPE_Q5_0)) || (a_type == GGML_TYPE_F32 && m <= 64)) dmmv_wg = DMMV_WG_SIZE_LARGE;
++        if (const char * e = getenv("GGML_VK_MALI_DMMV_LARGE")) dmmv_wg = atoi(e) ? DMMV_WG_SIZE_LARGE : DMMV_WG_SIZE_SUBGROUP;
++    }
+     if (b_type == GGML_TYPE_Q8_1) {
+         if (ctx->device->vendor_id == VK_VENDOR_ID_INTEL) {
+             dmmv_wg = DMMV_WG_SIZE_SUBGROUP;
+@@ -6442,6 +6503,10 @@ static vk_pipeline ggml_vk_get_dequantize_mul_mat_vec_id(ggml_backend_vk_context
+         }
+     }
+ 
++    if (ctx->device->vendor_id == 0x13B5) { // local: Mali, 64-thread WG for MoE gate/up (k>=2048), not down (k=512)
++        if (k >= 2048) dmmv_wg = DMMV_WG_SIZE_LARGE;
++        if (const char * e = getenv("GGML_VK_MALI_DMMV_LARGE")) dmmv_wg = atoi(e) ? DMMV_WG_SIZE_LARGE : DMMV_WG_SIZE_SUBGROUP;
++    }
+     if (b_type == GGML_TYPE_Q8_1) {
+         if (ctx->device->vendor_id == VK_VENDOR_ID_INTEL) {
+             dmmv_wg = DMMV_WG_SIZE_SUBGROUP;
+@@ -17728,6 +17793,10 @@ bool ggml_vk_khr_cooperative_matrix_support(const vk::PhysicalDeviceProperties&
+     case VK_VENDOR_ID_QUALCOMM:
+         // Only allow Adreno GPUs with hardware matrix cores (Gen 6+).
+         return arch == vk_device_architecture::QUALCOMM_ADRENO;
++    case 0x13B5:
++        // local: Arm Mali (G720, r54p1). Correct with coopmat-shaped tiles but 40% slower than the
++        // int-dot mul_mmq path (pp512 44.6 vs 75.2), so leave it off.
++        return false;
+     default:
+         return true;
+     }
+diff --git a/src/llama-quant.cpp b/src/llama-quant.cpp
+index 38eb0d5..0d6e69c 100644
+--- a/src/llama-quant.cpp
++++ b/src/llama-quant.cpp
+@@ -302,7 +302,7 @@ static bool tensor_allows_quantization(const llama_model_quantize_params * param
+     quantize &= params->quantize_output_tensor || name != "output.weight";
+ 
+     // do not quantize expert gating tensors
+-    quantize &= name.find("ffn_gate_inp.weight") == std::string::npos;
++    if (!getenv("LLAMA_QUANT_ALLOW_GATE_INP")) quantize &= name.find("ffn_gate_inp.weight") == std::string::npos; // local: allow f16 router
+ 
+     // do not quantize the i32 token-id -> expert-id routing table (DeepSeek-V4)
+     quantize &= name.find("ffn_gate_tid2eid.weight") == std::string::npos;

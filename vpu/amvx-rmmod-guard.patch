@@ -1,0 +1,28 @@
+From: matsta10 <1782841+matsta10@users.noreply.github.com>
+Subject: [PATCH] amvx: don't detach a perf domain that was never attached
+
+On ACPI boots the VPU can probe before scmi-perf-domain registers. Then
+mvx_devfreq_init() logs "Failed to get perf domain, skip devfreq
+initialization" and leaves ctx->opp_pmdomain NULL. mvx_devfreq_remove()
+still calls dev_pm_domain_detach() on it, so rmmod amvx oopses in
+dev_pm_domain_detach+0x8, and with panic_on_oops=1 the host reboots.
+
+Only detach the domain when one was attached.
+
+Signed-off-by: matsta10 <1782841+matsta10@users.noreply.github.com>
+---
+ driver/dev/mvx_dev.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+--- a/driver/dev/mvx_dev.c
++++ b/driver/dev/mvx_dev.c
+@@ -847,7 +847,8 @@
+         device_link_del(ctx->opp_dl);
+         ctx->opp_dl = NULL;
+     }
+-    dev_pm_domain_detach(ctx->opp_pmdomain, true);
++    if (!IS_ERR_OR_NULL(ctx->opp_pmdomain))
++        dev_pm_domain_detach(ctx->opp_pmdomain, true);
+
+     return 0;
+ }
