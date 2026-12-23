@@ -50,7 +50,7 @@ reboot
 
 After the reboot: `lsmod` shows the three modules and no panthor, `/dev/mali0` exists, and `cat /sys/class/devfreq/CIXH5000:00/cur_freq` reads 1000000000.
 
-Like the VPU module, this is not DKMS. Rebuild after every kernel change.
+To have the modules rebuilt for each new kernel, use the DKMS package in [dkms/](dkms/README.md). Otherwise rebuild them by hand after every kernel change.
 
 ## What kbase-7.3-fixes.patch does
 
