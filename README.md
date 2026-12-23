@@ -89,7 +89,7 @@ The llama.cpp maintainers [merged one of my Mali optimisations](https://github.c
 
 For the VPU, I [submitted the amvx unload fix](https://github.com/cixtech/cix_opensource__vpu_driver/pull/16) and [posted my test results](https://github.com/cixtech/cix_opensource__vpu_driver/issues/12#issuecomment-7992338716). I also [posted a stride fix](https://github.com/gonciarz/gentoo-radxa-orion-o6n/issues/3) for video widths that aren't multiples of 64 and [flagged it with CIX](https://github.com/cixtech/cix_opensource__vpu_driver/issues/13#issuecomment-7995905822).
 
-I [asked CIX for its FFmpeg 7.1.2 source](https://github.com/cixtech/cix_ffmpeg/issues/1) and prepared [four patches](vpu/ffmpeg-patches/) for submission.
+I submitted [four patches](vpu/ffmpeg-patches/) for 10-bit P010 output and V4L2 decoder fixes in [FFmpeg PR #27168](https://code.ffmpeg.org/FFmpeg/FFmpeg/pulls/27168). I also [asked CIX for its FFmpeg 7.1.2 source](https://github.com/cixtech/cix_ffmpeg/issues/1).
 
 ## Credits
 
