@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="426" viewBox="0 0 880 426" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="392" viewBox="0 0 880 392" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
 <title>llama.cpp on the Orion O6N, CPU, upstream and patched Vulkan</title>
-<rect width="880" height="426" rx="12" fill="#f6f8fa"/>
+<rect width="880" height="392" rx="12" fill="#f6f8fa"/>
 <text x="26" y="38" font-size="25" font-weight="700" fill="#192c40">llama.cpp on the Orion O6N</text>
 <text x="26" y="65" font-size="16" font-weight="400" fill="#495d70">Mali-G720   /   Q4_0   /   Tokens per second (higher is better)</text>
 <rect x="462" y="29" width="14" height="14" rx="3" fill="#788ca4"/>
@@ -43,5 +43,4 @@
 <rect x="191" y="357" width="104.01" height="13" rx="2" fill="#007e70"/>
 <text x="303.01" y="369" font-size="15" font-weight="600" fill="#192c40">19.85</text>
 <text x="794" y="362" font-size="18" font-weight="700" fill="#006c60">+9%</text>
-<text x="26" y="407" font-size="15" font-weight="400" fill="#495d70">CPU: eight Cortex-A720 cores, 2 Dec. Vulkan: 19 Dec. No CPU run for MiniCPM5.</text>
 </svg>
