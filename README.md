@@ -24,6 +24,32 @@ Run the board from a 12 V barrel-jack supply of 65 W or more. On a 30 W USB-C PD
 
 Before and after numbers for all of this, with commands and raw output, are in [benchmarks/](benchmarks/).
 
+## Results
+
+Qwen3.6-35B-A3B (Q4_0) on the O6N's Mali-G720, llama.cpp Vulkan. Higher is better.
+
+| Setup | Prompt, pp512 (t/s) | Long prompt, pp1024 at 8k context (t/s) | Generation, tg128 (t/s) |
+|---|---|---|---|
+| [Boiling Steam's O6N review](https://boilingsteam.com/radxa-orion-o6n-review/), stock Vulkan | "dozens" | | 8 to 9 |
+| Upstream llama.cpp master, Vulkan | 13.5 | too slow to finish | 11.1 |
+| CPU, 8x Cortex-A720 | 61.6 | 10.9 | 14.3 |
+| **This repo: master + Mali patch** | **75.6** | **49.6** | **16.6** |
+| This repo + MTP speculative decoding (llama-server) | | | **17.6** |
+
+That's 5.6 times upstream on prompts and 4.6 times the CPU on long prompts, with generation ahead of both. A second model, MiniCPM5, goes from 30.0 to 98.7 t/s on prompts with the same patch.
+
+What that means for real requests through `llama-server`:
+
+| Request | CPU | GPU, this repo |
+|---|---|---|
+| Summarise an 8k-token document: time to first token | 389 s | **122 s** |
+| Question about a 15k-token document: time to first token | 1214 s (20 min) | **275 s** (under 5 min) |
+| Generation speed on the 15k-token document | 7.7 t/s | **9.2 t/s** |
+
+The VPU, with CIX's FFmpeg on the stock driver: H.264 encode at 421 fps (1080p) and 108 fps (4K), HEVC at 390 and 101, decode bit-exact. With gonciarz's driver patches, Debian's own FFmpeg goes from corrupt output (PSNR 9.3 dB) to working encodes (45.2 dB). And `vpu/amvx-rmmod-guard.patch` stops `rmmod amvx` from crashing the host.
+
+Every number, with dates, versions, commands and raw logs, is in [benchmarks/](benchmarks/). The CPU and real-request rows are from 2 December, and the upstream and patched rows from 19 December, on the same board and model file.
+
 ## What doesn't work, or is untested
 
 - **Mesa's panvk for compute.** Debian 13's Mesa 25.0 doesn't know the G720, and llama.cpp quietly falls back to the CPU. Mesa 26.3 finds the GPU but runs at under 1 t/s with panthor job timeouts. Hence the closed driver.
