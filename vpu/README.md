@@ -51,11 +51,70 @@ Against FFmpeg master (2f9b44c128), made with `git format-patch`. Not submitted 
 - No B-frames, rate-control mode, constant QP or HEVC profile and level options in the mainline v4l2m2m encoder.
 - The driver writes HEVC level 1 into every stream (CIX's FFmpeg too), and loses the end-of-stream signal when no output buffer is queued, so ffmpeg can hang after an encoder error.
 - No zero-copy path in mainline FFmpeg for this decoder.
-- 10-bit encode and the VP8, VP9, AV1, MPEG-2 and JPEG paths are untested.
+- VP9 decode through `vp9_v4l2m2m` is bit-exact. The hardware decodes AV1 too (see the VA-API section below), but FFmpeg has no `av1_v4l2m2m` decoder.
+- 10-bit encode and the VP8, MPEG-2 and JPEG paths are untested.
 
 The 1084-line height padding some people see comes from Chromium changes in the ncz-os copy of the driver, not from CIX's upstream source. A driver built from upstream decodes at 1080.
 
 The test scripts are in `scripts/`. The rest of this page covers the stock driver and CIX's FFmpeg.
+
+## CIX's VA-API driver
+
+CIX publishes a VA-API driver, [cix_vaapi](https://github.com/cixtech/cix_vaapi), and the [Media Engine](https://github.com/cixtech/cix_media_engine) library (libcme) it uses for video processing. Both are Apache-2.0. The `cix-vaapi` 2.0.0 package in CIX's trixie apt pool (March 2026) offers only H.264 and HEVC. The 2026Q2 source adds VP9, AV1 and a video processing entry point. I tested both with Debian's ffmpeg 7.1.5 and with CIX's own FFmpeg 7.1.2 package. My FFmpeg master build has no VA-API, so it isn't in these results.
+
+The short version: it doesn't work with the patched driver above, and where it does work it's slower than v4l2m2m at the same quality. I'm staying with v4l2m2m.
+
+### Setup problems
+
+- cix_vaapi drives amvx through the same V4L2 devices, but it asks for NV12 as two planes. With gonciarz's single-buffer change the driver answers with one plane, cix_vaapi then reports a chroma pitch of zero, and FFmpeg aborts on an assertion. The ncz-os stock module fails too: its padded capture height makes the firmware write past cix_vaapi's buffers ("MMU ABORT"). It only worked with plain upstream `cix_mainline_dev` plus `amvx-rmmod-guard.patch`, which uses the same layout as CIX's FFmpeg.
+- libva wants a DRM device even though cix_vaapi never uses it. An unprivileged container without `/dev/dri` needs one passed through. For testing I used a three-line `LD_PRELOAD` library that tells libva any file descriptor is a render node.
+- The 2026Q2 source doesn't build against any published libva. Its AV1 code uses a `VADecPictureParameterBufferAV1Ext` type that is neither in Debian's libva nor in CIX's own libva 2.22.1 package. I stubbed it out to build the rest.
+
+### Decode
+
+Plain upstream driver, every frame compared with the software decoder:
+
+| | Debian ffmpeg 7.1.5 | CIX FFmpeg 7.1.2 |
+|---|---|---|
+| H.264 1080p and 854x480 | bit-exact | bit-exact |
+| HEVC 8-bit and 10-bit | fails ("SPS is missing") | bit-exact, with the driver built against CIX's libva 2.22.1 |
+| VP9 profile 0 | bit-exact (2026Q2 build) | not offloaded |
+| AV1 | hangs or fails | not offloaded |
+
+HEVC goes through a CIX-only extension: the application has to pass the raw SPS in a `VASequenceParameterBufferType` buffer, which only CIX's libva and FFmpeg know about. AV1 needs the missing type mentioned above. The hardware isn't the problem. CIX's `mvx_decoder` test tool decodes H.264, HEVC, VP9 and AV1 (a two-tile stream included) bit-exact through V4L2.
+
+### Encode
+
+120 frames of testsrc2, CBR 8 Mb/s, GOP 120, best of three valid runs, same host load. The VA-API column uses Debian's ffmpeg on the plain upstream driver. The v4l2m2m column uses FFmpeg master on the patched driver.
+
+| | VA-API | v4l2m2m |
+|---|---|---|
+| H.264 1080p | 250 fps, 44.58 dB | 420 fps, 44.61 dB |
+| HEVC 1080p | 285 fps, 46.04 dB | 344 fps, 46.04 dB |
+| H.264 4K | 69 fps, 37.74 dB | 122 fps, 37.57 dB |
+| HEVC 4K | 85 fps, 39.27 dB | 104 fps, 39.27 dB |
+
+- CBR, VBR and constant QP all work. CBR and VBR land within 5% of the target (8.0 Mb/s at 1080p, 8.4 Mb/s for H.264 at 4K), where v4l2m2m HEVC overshoots by about 10%.
+- B-frames don't work. The driver reports a single reference list, so FFmpeg quietly ignores `-bf` and every stream is I and P frames. The hardware can do them: CIX's `mvx_encoder` with two B-frames gains 0.8 dB for H.264 (44.61 to 45.40 dB) and nothing for HEVC (46.04 dB both).
+- CIX's FFmpeg package has VA-API decode but no `h264_vaapi` or `hevc_vaapi` encoder. So no single FFmpeg here can do an HEVC to H.264 transcode entirely through VA-API.
+
+### Transcode
+
+Same size, H.264 to HEVC, 8 Mb/s:
+
+- Passing decoded surfaces straight to the encoder (the zero-copy path) failed on every run after 10 to 40 frames with "Failed to get free buffer from capture port", even with 16 extra surfaces. The 1080p output was also 1920x1088.
+- Downloading and re-uploading each frame works: 240 fps at 3.3 ms of CPU per frame for 1080p, and 42 fps at 18 to 24 ms for 4K. v4l2m2m managed 274 fps at 1.7 ms, and 56 fps at 9 to 11 ms.
+- Quality was identical: 47.0 dB at 1080p and 40.9 dB at 4K for both. The decoded output matched frame for frame, so the firmware made the same coding decisions through both APIs.
+
+### Scaling
+
+`scale_vaapi` fails with "output surface not found", because cix_vaapi's processing path only accepts output surfaces created through its own DRM PRIME export. libcme's own resize test works, but it picks the CPU backend (libyuv): 1.5 ms per 4K to 1080p NV12 frame, with output identical to FFmpeg's `area` scaler. Its OpenCL backend on the Mali takes over for combined resize, colour conversion and flip (4K NV12 to 1080p RGB in 4.4 ms), which is aimed at AI pre-processing rather than video.
+
+### CIX's unit tests
+
+The VPU and VA-API parts of [cix_opensource__cix_unit_test](https://github.com/cixtech/cix_opensource__cix_unit_test) (branch `cix_p1_k6.6_master`) pass on the plain upstream driver: `cix_vaapi_test` decodes H.264, HEVC 8-bit and 10-bit and VP9 bit-exact, and the libcme capability, mode and resize tests pass. The repo has no reference numbers to compare against.
+
+The scripts for these runs are `scripts/vaenc.sh`, `vaxcode.sh` and `vadec.sh`.
 
 ## Warning: never rmmod the stock module
 
@@ -86,7 +145,7 @@ echo amvx > /etc/modules-load.d/amvx.conf
 depmod -a && reboot
 ```
 
-Not DKMS: rebuild after every kernel change. After the reboot `/dev/video0` is the decoder (`mvxdec`) and `/dev/video1` the encoder (`mvxenc`).
+For automatic rebuilds on kernel updates, use the DKMS package in [dkms/](dkms/README.md); otherwise rebuild after every kernel change. After the reboot `/dev/video0` is the decoder (`mvxdec`) and `/dev/video1` the encoder (`mvxenc`).
 
 ## FFmpeg
 
