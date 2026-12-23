@@ -14,7 +14,7 @@ I wanted to stay close to mainline Linux and see how far I could push the GPU. I
 
 The CPU still won on a short prompt in `llama-server` (1.1 s vs 2.5 s). The [benchmark notes](benchmarks/) cover both server tests and the different builds and model files used in the chart.
 
-[Boiling Steam's O6N review](https://boilingsteam.com/radxa-orion-o6n-review/) reported 8–9 tokens/s in Vulkan chat. I got 16.6 tokens/s in `llama-bench`, roughly twice that in a different test.
+I got 16.6 tokens/s in `llama-bench`, about double the 8–9 tokens/s [Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw in a Vulkan chat session.
 
 ### Hardware video
 
@@ -82,7 +82,11 @@ You'll need to download these separately.
 
 ## Upstream
 
-I [submitted the amvx unload fix](https://github.com/cixtech/cix_opensource__vpu_driver/pull/16), [posted my test results](https://github.com/cixtech/cix_opensource__vpu_driver/issues/12#issuecomment-7992338716) and [asked CIX for the FFmpeg source](https://github.com/cixtech/cix_ffmpeg/issues/1). I've prepared [four FFmpeg patches](vpu/ffmpeg-patches/) for submission.
+**llama.cpp** merged [my Vulkan optimisation for Mali](https://github.com/ggml-org/llama.cpp/pull/33704). I also [reported an 8-bit storage bug](https://github.com/ggml-org/llama.cpp/issues/35219) on Adreno. My [16-bit fix for `q1_0`](https://github.com/ggml-org/llama.cpp/pull/35220) is open. [wanghqc tested it on three Qualcomm devices](https://github.com/ggml-org/llama.cpp/pull/35220#issuecomment-7977641202).
+
+**VPU.** I [submitted the amvx unload fix](https://github.com/cixtech/cix_opensource__vpu_driver/pull/16) and [posted my test results](https://github.com/cixtech/cix_opensource__vpu_driver/issues/12#issuecomment-7992338716). I also [posted a stride fix](https://github.com/gonciarz/gentoo-radxa-orion-o6n/issues/3) for video widths that aren't multiples of 64 and [flagged it with CIX](https://github.com/cixtech/cix_opensource__vpu_driver/issues/13#issuecomment-7995905822).
+
+**FFmpeg.** I [asked CIX for the source](https://github.com/cixtech/cix_ffmpeg/issues/1) and prepared [four patches](vpu/ffmpeg-patches/) for submission.
 
 ## Credits
 
