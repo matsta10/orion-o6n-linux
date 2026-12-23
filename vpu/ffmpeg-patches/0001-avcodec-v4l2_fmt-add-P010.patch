@@ -1,0 +1,46 @@
+From 2c46ac3201aa89787d189aa7332fd0394d2a2af9 Mon Sep 17 00:00:00 2001
+From: matsta10 <1782841+matsta10@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 13:13:47 +0000
+Subject: [PATCH 1/4] avcodec/v4l2_fmt: add P010
+
+V4L2_PIX_FMT_P010 is the single-buffer 10-bit Y/CbCr 4:2:0 format, with
+the CbCr plane right after the Y plane and the same stride, as in NV12.
+Map it to AV_PIX_FMT_P010LE and locate its chroma plane like NV12's when
+the driver returns it as one buffer.
+
+Without the mapping a 10-bit stream can only be decoded to an 8-bit
+format.
+---
+ libavcodec/v4l2_buffers.c | 1 +
+ libavcodec/v4l2_fmt.c     | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/libavcodec/v4l2_buffers.c b/libavcodec/v4l2_buffers.c
+index b7c528dee9..14abe4463c 100644
+--- a/libavcodec/v4l2_buffers.c
++++ b/libavcodec/v4l2_buffers.c
+@@ -340,6 +340,7 @@ static int v4l2_buffer_buf_to_swframe(AVFrame *frame, V4L2Buffer *avbuf)
+     switch (avbuf->context->av_pix_fmt) {
+     case AV_PIX_FMT_NV12:
+     case AV_PIX_FMT_NV21:
++    case AV_PIX_FMT_P010LE:
+         if (avbuf->num_planes > 1)
+             break;
+         frame->linesize[1] = avbuf->plane_info[0].bytesperline;
+diff --git a/libavcodec/v4l2_fmt.c b/libavcodec/v4l2_fmt.c
+index 6df47e3f5a..dff1d1f981 100644
+--- a/libavcodec/v4l2_fmt.c
++++ b/libavcodec/v4l2_fmt.c
+@@ -74,6 +74,9 @@ static const struct fmt_conversion {
+ #ifdef V4L2_PIX_FMT_NV16M
+     { AV_FMT(NV16),        AV_CODEC(RAWVIDEO),    V4L2_FMT(NV16M) },
+ #endif
++#ifdef V4L2_PIX_FMT_P010
++    { AV_FMT(P010LE),      AV_CODEC(RAWVIDEO),    V4L2_FMT(P010) },
++#endif
+ #ifdef V4L2_PIX_FMT_H263
+     { AV_FMT(NONE),        AV_CODEC(H263),        V4L2_FMT(H263) },
+ #endif
+-- 
+2.47.3
+

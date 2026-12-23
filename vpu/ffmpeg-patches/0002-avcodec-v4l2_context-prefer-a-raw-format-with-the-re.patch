@@ -1,0 +1,95 @@
+From 3be51fc81f2a74ac975cb919f8b7a986d7026534 Mon Sep 17 00:00:00 2001
+From: matsta10 <1782841+matsta10@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 13:13:47 +0000
+Subject: [PATCH 2/4] avcodec/v4l2_context: prefer a raw format with the
+ requested bit depth
+
+When the driver does not support the pixel format that was asked for
+(yuv420p10le for a 10-bit HEVC stream, which has no V4L2 equivalent),
+v4l2_get_raw_format() took the first format the driver enumerates that
+lavc can map. On drivers that list NV12 before P010 the decoder then
+asked for 8-bit output for a 10-bit stream.
+
+First look for a format with the bit depth of the requested one, and
+only then fall back to the first usable format.
+
+Tested on the CIX Sky1 VPU (amvx): 10-bit HEVC now decodes to p010le and
+matches the software decoder; before, the decoder negotiated NV12 and
+returned frames with corrupt chroma.
+---
+ libavcodec/v4l2_context.c | 44 ++++++++++++++++++++++-----------------
+ 1 file changed, 25 insertions(+), 19 deletions(-)
+
+diff --git a/libavcodec/v4l2_context.c b/libavcodec/v4l2_context.c
+index be1df3785b..2986883d74 100644
+--- a/libavcodec/v4l2_context.c
++++ b/libavcodec/v4l2_context.c
+@@ -29,6 +29,7 @@
+ #include <poll.h>
+ #include "libavutil/mem.h"
+ #include "libavcodec/avcodec.h"
++#include "libavutil/pixdesc.h"
+ #include "decode.h"
+ #include "v4l2_buffers.h"
+ #include "v4l2_fmt.h"
+@@ -491,33 +492,38 @@ static inline int v4l2_try_raw_format(V4L2Context* ctx, enum AVPixelFormat pixfm
+ static int v4l2_get_raw_format(V4L2Context* ctx, enum AVPixelFormat *p)
+ {
+     enum AVPixelFormat pixfmt = ctx->av_pix_fmt;
++    const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(pixfmt);
+     struct v4l2_fmtdesc fdesc;
+-    int ret;
++    int pass;
+ 
+-    memset(&fdesc, 0, sizeof(fdesc));
+-    fdesc.type = ctx->type;
++    if (pixfmt != AV_PIX_FMT_NONE && !v4l2_try_raw_format(ctx, pixfmt))
++        return 0;
+ 
+-    if (pixfmt != AV_PIX_FMT_NONE) {
+-        ret = v4l2_try_raw_format(ctx, pixfmt);
+-        if (!ret)
+-            return 0;
+-    }
++    /*
++     * The first pass only accepts formats with the bit depth of the
++     * requested format, so a 10-bit stream is not decoded to an 8-bit format
++     * just because the driver lists that one first.
++     */
++    for (pass = desc ? 0 : 1; pass < 2; pass++) {
++        memset(&fdesc, 0, sizeof(fdesc));
++        fdesc.type = ctx->type;
+ 
+-    for (;;) {
+-        ret = ioctl(ctx_to_m2mctx(ctx)->fd, VIDIOC_ENUM_FMT, &fdesc);
+-        if (ret)
+-            return AVERROR(EINVAL);
++        while (!ioctl(ctx_to_m2mctx(ctx)->fd, VIDIOC_ENUM_FMT, &fdesc)) {
++            const AVPixFmtDescriptor *d;
+ 
+-        pixfmt = ff_v4l2_format_v4l2_to_avfmt(fdesc.pixelformat, AV_CODEC_ID_RAWVIDEO);
+-        ret = v4l2_try_raw_format(ctx, pixfmt);
+-        if (ret){
+             fdesc.index++;
+-            continue;
+-        }
++            pixfmt = ff_v4l2_format_v4l2_to_avfmt(fdesc.pixelformat, AV_CODEC_ID_RAWVIDEO);
++            d = av_pix_fmt_desc_get(pixfmt);
++            if (!pass && (!d || d->comp[0].depth != desc->comp[0].depth))
++                continue;
+ 
+-        *p = pixfmt;
++            if (v4l2_try_raw_format(ctx, pixfmt))
++                continue;
+ 
+-        return 0;
++            *p = pixfmt;
++
++            return 0;
++        }
+     }
+ 
+     return AVERROR(EINVAL);
+-- 
+2.47.3
+

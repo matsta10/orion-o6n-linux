@@ -1,0 +1,56 @@
+From 3289340a117ca2747253302fa2f6b248c4b2afe4 Mon Sep 17 00:00:00 2001
+From: matsta10 <1782841+matsta10@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 13:13:47 +0000
+Subject: [PATCH 4/4] avcodec/v4l2_m2m_dec: queue a pending packet instead of
+ returning EAGAIN
+
+When the OUTPUT queue is full, v4l2_receive_frame() keeps the packet in
+buf_pkt and waits for a capture buffer. The poll also wakes up when an
+OUTPUT buffer is returned, and ff_v4l2_context_dequeue_frame() then
+returns EAGAIN so that input can proceed. If that happens after the
+caller has started draining, the pending packet was the last one: the
+caller gets EAGAIN, which it does not expect while draining, and ffmpeg
+aborts with "Assertion pkt failed at fftools/ffmpeg_dec.c".
+
+Retry queuing the pending packet in that case. The EOF packet is then
+consumed as before and draining finishes normally.
+
+Reproduced on the CIX Sky1 VPU (amvx) with a 4K HEVC to H.264 transcode
+(hevc_v4l2m2m -> h264_v4l2m2m): 3-4 of 12 runs aborted, 0 of 30 with this
+patch.
+---
+ libavcodec/v4l2_m2m_dec.c | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/libavcodec/v4l2_m2m_dec.c b/libavcodec/v4l2_m2m_dec.c
+index ba1fe769e0..8686cb15d4 100644
+--- a/libavcodec/v4l2_m2m_dec.c
++++ b/libavcodec/v4l2_m2m_dec.c
+@@ -140,6 +140,7 @@ static int v4l2_receive_frame(AVCodecContext *avctx, AVFrame *frame)
+     V4L2Context *const output = &s->output;
+     int ret;
+ 
++retry:
+     if (!s->buf_pkt.size) {
+         ret = ff_decode_get_packet(avctx, &s->buf_pkt);
+         if (ret < 0) {
+@@ -172,7 +173,15 @@ static int v4l2_receive_frame(AVCodecContext *avctx, AVFrame *frame)
+     }
+ 
+ dequeue:
+-    return ff_v4l2_context_dequeue_frame(capture, frame, -1);
++    ret = ff_v4l2_context_dequeue_frame(capture, frame, -1);
++    /*
++     * EAGAIN here means the OUTPUT queue has room again. If a packet is still
++     * waiting for it, queue it now instead of returning EAGAIN: when the
++     * caller is draining, it does not expect EAGAIN and would never send it.
++     */
++    if (ret == AVERROR(EAGAIN) && s->buf_pkt.size && !s->draining)
++        goto retry;
++    return ret;
+ fail:
+     av_packet_unref(&s->buf_pkt);
+     return ret;
+-- 
+2.47.3
+

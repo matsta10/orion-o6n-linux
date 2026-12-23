@@ -1,0 +1,56 @@
+From 0f32c4fd5acb5b42f2f75083529dcfd0c9f9e9ed Mon Sep 17 00:00:00 2001
+From: matsta10 <1782841+matsta10@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 13:01:12 +0000
+Subject: [PATCH 1/2] mvx: keep the negotiated frame stride when the firmware
+ reports the stream
+
+With the 64-byte output stride alignment (stride-64), a decoder whose
+width is not a multiple of 64 hits "Firmware rsp: Error ... MMU ABORT"
+and the client gets EIO. FFmpeg's h264_v4l2m2m and hevc_v4l2m2m fail
+this way for 848, 854, 864 and 1366 wide streams.
+
+The client sets the CAPTURE format before streaming and allocates its
+buffers for the stride it gets back: 864 bytes for an 848 wide YU12
+frame. When the firmware later reports the stream parameters (Alloc
+param), try_format() runs again with nplanes 0, and
+mvx_buffer_frame_dim() takes max(negotiated stride, optimal stride),
+where the optimal stride is now rounded up to 64: 896. The port then
+describes 645120-byte frames in 622080-byte buffers, and the firmware
+writes past their end. Before stride-64 the alignment was 1, so the
+max() never grew the stride beyond what was negotiated.
+
+Keep a negotiated stride whenever it holds a row, and only fall back to
+the aligned optimal stride when it does not.
+
+Tested on Radxa Orion O6N (Linux 7.3.6) with FFmpeg 7.1.5 and FFmpeg
+master: H.264 and HEVC decode at 640, 848, 854, 864, 896, 1280 and 1366
+wide is bit-exact against the software decoder (848/854/864/1366 failed
+with MMU ABORT before); 1080p and 4K unchanged.
+---
+ driver/if/mvx_buffer.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/driver/if/mvx_buffer.c b/driver/if/mvx_buffer.c
+index 5479e73..0ca43d6 100755
+--- a/driver/if/mvx_buffer.c
++++ b/driver/if/mvx_buffer.c
+@@ -519,7 +519,15 @@ int mvx_buffer_frame_dim(enum mvx_format format,
+         /* Use optimal stride if no special stride was requested. */
+         if (i >= __nplanes || stride[i] == 0){
+             if (setting_stride[i] == stride[i]) {
+-                stride[i] = max(stride[i], round_up(tmp, stride_align));
++                /*
++                 * Keep a stride the client negotiated if it is large
++                 * enough. Its buffers were allocated for it, and a
++                 * larger, re-aligned stride here (when the firmware
++                 * reports the stream parameters) makes the firmware
++                 * write past the end of them: "MMU ABORT".
++                 */
++                stride[i] = stride[i] >= tmp ? stride[i] :
++                        round_up(tmp, stride_align);
+             } else {
+                 stride[i] = round_up(tmp, stride_align);
+             }
+-- 
+2.54.0 (Apple Git-157)
+

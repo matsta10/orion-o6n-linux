@@ -1,0 +1,64 @@
+From ae08ea67a0ce0d5bf36e086ea349e760330db42e Mon Sep 17 00:00:00 2001
+From: matsta10 <1782841+matsta10@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 13:13:47 +0000
+Subject: [PATCH 3/4] avcodec/v4l2_context: reinit the capture queue when its
+ layout changes
+
+On a source change event the decoder only reallocated the capture
+buffers when the picture size changed. A driver can keep the size but
+report a larger stride or sizeimage once it has parsed the stream (for
+example to align the stride for the hardware); the buffers allocated for
+the old layout are then too small, and the frames are read with the
+wrong stride.
+
+Also reinit when the number of planes, a plane's bytesperline or its
+sizeimage changes.
+---
+ libavcodec/v4l2_context.c | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/libavcodec/v4l2_context.c b/libavcodec/v4l2_context.c
+index 2986883d74..4e27ba86a7 100644
+--- a/libavcodec/v4l2_context.c
++++ b/libavcodec/v4l2_context.c
+@@ -83,6 +83,25 @@ static AVRational v4l2_get_sar(V4L2Context *ctx)
+     return sar;
+ }
+ 
++static inline unsigned int v4l2_layout_changed(V4L2Context *ctx, struct v4l2_format *fmt2)
++{
++    const struct v4l2_format *fmt1 = &ctx->format;
++
++    if (!V4L2_TYPE_IS_MULTIPLANAR(ctx->type))
++        return fmt1->fmt.pix.bytesperline != fmt2->fmt.pix.bytesperline ||
++               fmt1->fmt.pix.sizeimage    != fmt2->fmt.pix.sizeimage;
++
++    if (fmt1->fmt.pix_mp.num_planes != fmt2->fmt.pix_mp.num_planes)
++        return 1;
++
++    for (int i = 0; i < fmt2->fmt.pix_mp.num_planes && i < VIDEO_MAX_PLANES; i++)
++        if (fmt1->fmt.pix_mp.plane_fmt[i].bytesperline != fmt2->fmt.pix_mp.plane_fmt[i].bytesperline ||
++            fmt1->fmt.pix_mp.plane_fmt[i].sizeimage    != fmt2->fmt.pix_mp.plane_fmt[i].sizeimage)
++            return 1;
++
++    return 0;
++}
++
+ static inline unsigned int v4l2_resolution_changed(V4L2Context *ctx, struct v4l2_format *fmt2)
+ {
+     struct v4l2_format *fmt1 = &ctx->format;
+@@ -99,6 +118,11 @@ static inline unsigned int v4l2_resolution_changed(V4L2Context *ctx, struct v4l2
+             v4l2_get_width(fmt1), v4l2_get_height(fmt1),
+             v4l2_get_width(fmt2), v4l2_get_height(fmt2));
+ 
++    if (!ret && v4l2_layout_changed(ctx, fmt2)) {
++        av_log(logger(ctx), AV_LOG_DEBUG, "%s buffer layout changed\n", ctx->name);
++        ret = 1;
++    }
++
+     return ret;
+ }
+ 
+-- 
+2.47.3
+

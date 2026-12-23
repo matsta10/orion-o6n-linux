@@ -16,7 +16,7 @@ Run the board from a 12 V barrel-jack supply of 65 W or more. On a 30 W USB-C PD
 | GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver. See [gpu/](gpu/) |
 | GPU clocks | devfreq works under kbase: 6 OPPs from 72 MHz to 1 GHz, pinned to `performance` |
 | llama.cpp | Vulkan with a Mali patch. Qwen3.6-35B-A3B Q4_0: pp512 74.6 t/s, tg128 14.1 t/s; 3 to 4 times faster than the CPU on long prompts. See [llama.cpp/](llama.cpp/) |
-| Video | amvx driver plus CIX's FFmpeg: H.264 encode at 421 fps (1080p) and 108 fps (4K), HEVC at 390 and 101. Decode is bit-exact. See [vpu/](vpu/) |
+| Video | amvx driver with gonciarz's and this repo's patches, plus FFmpeg master with this repo's patches: faster than CIX's FFmpeg, decode bit-exact. See [vpu/](vpu/) |
 | Containers | `/dev/mali0`, `/dev/dma_heap/system` and `/dev/video0`/`video1` in an unprivileged LXC. See [proxmox/](proxmox/) |
 | RAM | DDR 6400 set in the BIOS, trains and runs fine |
 | Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
@@ -46,7 +46,16 @@ What that means for real requests through `llama-server`:
 | Question about a 15k-token document: time to first token | 1214 s (20 min) | **275 s** (under 5 min) |
 | Generation speed on the 15k-token document | 7.7 t/s | **9.2 t/s** |
 
-The VPU, with CIX's FFmpeg on the stock driver: H.264 encode at 421 fps (1080p) and 108 fps (4K), HEVC at 390 and 101, decode bit-exact. With gonciarz's driver patches, Debian's own FFmpeg goes from corrupt output (PSNR 9.3 dB) to working encodes (45.2 dB). And `vpu/amvx-rmmod-guard.patch` stops `rmmod amvx` from crashing the host.
+Hardware video, FFmpeg master with this repo's patches against CIX's own FFmpeg build:
+
+| | CIX FFmpeg 7.1.2 | **FFmpeg master + this repo** |
+|---|---|---|
+| H.264 encode 1080p / 4K | 427 / 116 fps | **535 / 133 fps** |
+| HEVC encode 1080p / 4K | 410 / 106 fps | **475 / 117 fps** |
+| HEVC decode 1080p / 4K | 765 / 198 fps | **1037 / 225 fps** |
+| 4K HEVC to H.264 transcode | 69 fps, wrong output size | **87 fps**, correct |
+
+Debian's own FFmpeg can't encode at all on the stock driver (PSNR 9.3 dB). And `vpu/amvx-rmmod-guard.patch` stops `rmmod amvx` from crashing the host. Details in [vpu/](vpu/).
 
 Every number, with dates, versions, commands and raw logs, is in [benchmarks/](benchmarks/). The CPU and real-request rows are from 2 December, and the upstream and patched rows from 19 December, on the same board and model file.
 
@@ -55,7 +64,7 @@ Every number, with dates, versions, commands and raw logs, is in [benchmarks/](b
 - **Mesa's panvk for compute.** Debian 13's Mesa 25.0 doesn't know the G720, and llama.cpp quietly falls back to the CPU. Mesa 26.3 finds the GPU but runs at under 1 t/s with panthor job timeouts. Hence the closed driver.
 - **Cooperative matrix** on the r54p1 driver: correct with valid tile shapes but 40% slower than the int-dot path, so the patch turns it off.
 - **GPU memory isn't charged to the container's memory limit.** A big model can take the whole host down with a global OOM. See [proxmox/](proxmox/) for the watchdog.
-- **Debian's own ffmpeg can't encode** on the stock VPU driver (the output is garbage). Decoding with it works. gonciarz's single-buffer-formats patch fixes the encode, but it breaks CIX's FFmpeg, so it's a choice of one or the other. See [vpu/](vpu/).
+- **CIX's FFmpeg build only works with the unpatched VPU driver**, and Debian's or mainline FFmpeg only encode correctly with the patched one, so you pick one setup. I recommend the patched driver with FFmpeg master. See [vpu/](vpu/).
 - **VPU DVFS never starts at boot** because the VPU probes before the SCMI perf domain exists. It makes no difference to speed: the VPU already runs flat out without it.
 - **Unloading the stock amvx module oopses**, and with `panic_on_oops` that reboots the host. `vpu/amvx-rmmod-guard.patch` fixes it (tested: clean unload and reload, with and without DVFS running).
 - **Nothing is DKMS.** After every kernel change, rebuild the GPU and VPU modules by hand or lose both without any error.

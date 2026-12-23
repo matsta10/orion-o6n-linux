@@ -1,6 +1,61 @@
 # Hardware video encode and decode (amvx)
 
-The VPU needs CIX's out-of-tree `amvx` driver (GPL-2.0) and its firmware (`.fwb` files, closed). Only CIX's own FFmpeg build drives it properly for encoding.
+The VPU needs CIX's out-of-tree `amvx` driver (GPL-2.0) and its firmware (`.fwb` files, closed).
+
+The short version: build the driver from CIX's upstream `cix_mainline_dev` branch with gonciarz's patches plus the ones in `driver-patches/`, and use FFmpeg master with the patches in `ffmpeg-patches/`. That combination is faster than CIX's own FFmpeg build and correct in every test I ran. CIX's FFmpeg only works with the unpatched driver.
+
+## Mainline FFmpeg vs CIX's FFmpeg
+
+CT with `/dev/video0` and `/dev/video1` passed through, testsrc2 raw input, 8 Mb/s, wall-clock fps, best of 3, PSNR against the source. The host was moderately busy, so allow about 10% noise.
+
+| | CIX FFmpeg 7.1.2, stock driver | Debian FFmpeg 7.1.5, patched driver | **FFmpeg master + patches, patched driver** |
+|---|---|---|---|
+| H.264 encode 1080p / 4K | 427 / 116 fps | 399 / 118 fps | **535 / 133 fps** |
+| HEVC encode 1080p / 4K | 410 / 106 fps | 418 / 81 fps | **475 / 117 fps** |
+| H.264 decode 1080p / 4K | 719 / 178 fps | 695 / 156 fps | **887 / 175 fps** |
+| HEVC decode 1080p / 4K | 765 / 198 fps | 759 / 189 fps | **1037 / 225 fps** |
+| HEVC 10-bit decode | P010, bit-exact | NV12, broken colour | P010, bit-exact |
+| Transcode 4K HEVC to H.264 | 69 fps, output 3840x2164 (wrong) | 78 fps, aborts now and then | **87 fps**, correct size, no aborts in 30 runs |
+| Encode quality, H.264 1080p | 45.5 dB | 44.8 dB | 44.8 dB |
+
+All decodes are bit-exact against the software decoder unless noted. The quality gap is encoder defaults, not the driver: CIX's build uses a 120-frame GOP with B-frames, while mainline defaults to a GOP of 12 and has no B-frame support. With `-g 120` mainline matches CIX's build run without B-frames to within 0.01 dB, so B-frames are worth about 0.5 dB.
+
+How to run it:
+
+```
+ffmpeg -c:v h264_v4l2m2m -i in.mp4 -c:v hevc_v4l2m2m -b:v 8M -g 120 -f mp4 out.mp4
+```
+
+- Always pass `-g`; the default GOP of 12 costs quality.
+- MKV output fails with every build, CIX's included, because the v4l2m2m encoders give the muxer no codec header. Write MP4 or raw `.h264`/`.hevc` and remux with `-c copy`.
+- 10-bit HEVC decode needs FFmpeg master with `ffmpeg-patches/0001` and `0002`.
+
+### Driver patches (`driver-patches/`)
+
+On top of `cix_mainline_dev` (51d1ec0), [gonciarz's series](https://github.com/gonciarz/gentoo-radxa-orion-o6n) (delete the `const unsigned int stride_align = 1;` line by hand for stride-64) and `amvx-rmmod-guard.patch`:
+
+1. `0001`: keep the negotiated frame stride. gonciarz's stride-64 patch re-aligned the capture stride at allocation time, so any decode width that isn't a multiple of 64 (848, 854, 864, 1366) made the firmware write past its buffers ("MMU ABORT"). All 7 widths I tried are now bit-exact for H.264 and HEVC.
+2. `0002`: don't shrink a full-frame decoder crop (854 was rounded down to 852).
+
+### FFmpeg patches (`ffmpeg-patches/`)
+
+Against FFmpeg master (2f9b44c128), made with `git format-patch`. Not submitted upstream yet.
+
+1. `avcodec/v4l2_fmt: add P010`.
+2. `avcodec/v4l2_context: prefer a raw format with the requested bit depth`, so 10-bit streams decode to P010 instead of NV12.
+3. `avcodec/v4l2_context: reinit the capture queue when its layout changes`, which also fixes the odd-width failures with an unpatched driver.
+4. `avcodec/v4l2_m2m_dec: queue a pending packet instead of returning EAGAIN`, which fixes "Assertion pkt failed" aborts during hardware transcodes (4 in 15 runs before, none in 30 after).
+
+### Still missing
+
+- No B-frames, rate-control mode, constant QP or HEVC profile and level options in the mainline v4l2m2m encoder.
+- The driver writes HEVC level 1 into every stream (CIX's FFmpeg too), and loses the end-of-stream signal when no output buffer is queued, so ffmpeg can hang after an encoder error.
+- No zero-copy path in mainline FFmpeg for this decoder.
+- 10-bit encode and the VP8, VP9, AV1, MPEG-2 and JPEG paths are untested.
+
+The 1084-line height padding some people see comes from Chromium changes in the ncz-os copy of the driver, not from CIX's upstream source. A driver built from upstream decodes at 1080.
+
+The test scripts are in `scripts/`. The rest of this page covers the stock driver and CIX's FFmpeg.
 
 ## Warning: never rmmod the stock module
 

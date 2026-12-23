@@ -1,0 +1,50 @@
+From acd2f6c2760cf831c887e1ff94fa4619d3c82850 Mon Sep 17 00:00:00 2001
+From: matsta10 <1782841+matsta10@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 12:45:06 +0000
+Subject: [PATCH 2/2] v4l2: don't shrink a full-frame decoder crop to the crop
+ alignment
+
+FFmpeg's v4l2m2m decoder calls VIDIOC_S_SELECTION (V4L2_SEL_TGT_CROP) on
+the CAPTURE queue with the full coded size and then uses the rectangle
+VIDIOC_G_SELECTION returns as the frame size. mvx_set_crop() rounds the
+rectangle down to the decoder crop alignment (4) before it checks
+whether the rectangle covers the whole frame, so an 854x480 request
+becomes an 852x480 crop: the firmware crop is enabled and FFmpeg logs
+"crop output 852x480".
+
+Treat a rectangle that covers the whole frame as "no crop" before
+rounding it.
+
+Tested on Radxa Orion O6N with FFmpeg 7.1.5: G_SELECTION now returns
+854x480 for an 854x480 H.264 stream (852x480 before); widths that are a
+multiple of 4 are unchanged.
+---
+ driver/if/v4l2/mvx_v4l2_vidioc.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/driver/if/v4l2/mvx_v4l2_vidioc.c b/driver/if/v4l2/mvx_v4l2_vidioc.c
+index 1d82178..6df8f70 100755
+--- a/driver/if/v4l2/mvx_v4l2_vidioc.c
++++ b/driver/if/v4l2/mvx_v4l2_vidioc.c
+@@ -1398,6 +1398,18 @@ static int mvx_set_crop(struct mvx_v4l2_session *vsession,
+             return 0;
+     }
+ 
++    /*
++     * A rectangle that covers the whole frame means "no crop". Check for it
++     * before mvx_validate_crop() rounds the size down to the crop alignment.
++     * Otherwise a full-frame request for a width that is not a multiple of 4
++     * (854x480, 1366x768) turns into a real crop that drops the right-most
++     * columns. FFmpeg's v4l2m2m decoder sends exactly this request.
++     */
++    if (s->r.left == 0 && s->r.top == 0 &&
++        s->r.width == session->orig_width &&
++        s->r.height == session->orig_height)
++        return 0;
++
+     mvx_validate_crop(session->orig_width, session->orig_height, s,
+                       (vsession->ext->is_encoder) ? 2 : 4);
+ 
+-- 
+2.54.0 (Apple Git-157)
+
