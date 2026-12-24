@@ -10,13 +10,15 @@ I found newer drivers and patches scattered across GitHub and the Radxa forums. 
 
 ### llama.cpp
 
-![Qwen3.6 prompt processing and generation in tokens/s. CPU 61.6 and 14.3, upstream Vulkan 13.49 and 11.10, patched Vulkan 75.58 and 16.58. MiniCPM5 gained 3.3× on prompts and 9% on generation over upstream Vulkan.](benchmarks/orion-benchmarks.svg)
+![Qwen3.6 and MiniCPM5 on the Orion O6N. The patched GPU processed prompts 14.3× and 11.0× faster than the 23 December upstream Vulkan build. Generation improved by 48% and 3%.](benchmarks/orion-benchmarks.svg)
 
-In my [`llama-server` tests](benchmarks/#real-requests-through-llama-server-2-december), Qwen3.6-35B-A3B processed a 15,000-token prompt in **4 min 35 s on the GPU** and **20 min 14 s on eight Cortex-A720 cores**. The CPU was quicker on a short prompt (1.1 s vs 2.5 s).
+Upstream Vulkan processed Qwen3.6 prompts at 5.51 tokens/s on 23 December, down from [13.49 on 19 December](benchmarks/#upstream-master-vs-the-mali-patch-19-december). That slower baseline accounts for part of the 14.3× gap. I'm still checking why it slowed down.
 
-The chart compares [two Vulkan builds](benchmarks/#upstream-master-vs-the-mali-patch-19-december) of the same llama.cpp revision. The [CPU figures](benchmarks/#qwen36-35b-a3b-cpu-vs-stock-vs-patched-2-december) came from an earlier build and a different Qwen model file.
+On Qwen3.6, the Mali-G720 processed a 512-token prompt **17% faster than eight Cortex-A720 cores** and generated text **10% faster**. At 8k context the gap narrowed, and the CPU pulled ahead on MiniCPM5. [Results and raw logs](benchmarks/#23-december-2026)
 
-[Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. I measured 16.6 tokens/s in `llama-bench`. The tests used different workloads.
+In `llama-server`, the production GPU build processed a 14,719-token prompt in **4 min 29 s**. The 23 December CPU build took **4 min 52 s**, down from 19 min 11 s on the production build. The CPU was quicker on a short chat prompt (1.4 s vs 4.7 s).
+
+[Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. I measured 16.1 tokens/s in `llama-bench` with the Mali patch. The workloads differ.
 
 ### Hardware video
 
@@ -47,10 +49,11 @@ I run Proxmox VE on the 32 GB O6N (CIX P1). I ran the LLM and video tests in an 
 | Kernel | Linux 7.3.6 with [89 CIX patches and 15 Armbian patches](kernel/#sources) |
 | GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver |
 | GPU clocks | 1 GHz during benchmarks with the [`performance` governor](gpu/#the-devfreq-governor) |
-| RAM | DDR 6400 in the BIOS. The LLM tests ran at the default memory speed |
+| RAM | 32 GB at 6400 MT/s for the 23 December benchmarks |
 | Display | DisplayPort out through the `linlon_dp` and `trilin_dpsub` DRM drivers. DP-2 drives a JetKVM over HDMI here |
 | Audio | ALSA detects three I2S playback devices on `cix_sky1` |
-| Untested | Audio playback, NPU and suspend |
+| NPU | Tested YOLOv8n and MobileNetV2 with CIX's INT8 models |
+| Untested | Audio playback and suspend |
 
 ## Known issues
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="392" viewBox="0 0 880 392" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="438" viewBox="0 0 880 438" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
 <title>llama.cpp on the Orion O6N, CPU, upstream and patched Vulkan</title>
-<rect width="880" height="392" rx="12" fill="#f6f8fa"/>
+<rect width="880" height="438" rx="12" fill="#f6f8fa"/>
 <text x="26" y="38" font-size="25" font-weight="700" fill="#192c40">llama.cpp on the Orion O6N</text>
 <text x="26" y="65" font-size="16" font-weight="400" fill="#495d70">Mali-G720   /   Q4_0   /   Tokens per second (higher is better)</text>
 <rect x="462" y="29" width="14" height="14" rx="3" fill="#788ca4"/>
@@ -10,37 +10,41 @@
 <rect x="728" y="29" width="14" height="14" rx="3" fill="#007e70"/>
 <text x="748" y="42" font-size="16" font-weight="600" fill="#192c40">Mali patch</text>
 <path d="M26 84H854" stroke="#d1dae3"/>
-<text x="26" y="109" font-size="18" font-weight="700" fill="#192c40">Qwen3.6-35B-A3B</text>
-<text x="727" y="108" font-size="14" font-weight="500" fill="#495d70">vs upstream</text>
-<text x="26" y="151" font-size="16" font-weight="400" fill="#192c40">Prompt processing</text>
-<rect x="191" y="121" width="70.69" height="13" rx="2" fill="#788ca4"/>
-<text x="269.69" y="133" font-size="15" font-weight="600" fill="#192c40">13.49</text>
-<rect x="191" y="138" width="322.78" height="13" rx="2" fill="#b56b18"/>
-<text x="521.78" y="150" font-size="15" font-weight="600" fill="#192c40">61.6</text>
-<rect x="191" y="155" width="396.04" height="13" rx="2" fill="#007e70"/>
-<text x="595.04" y="167" font-size="15" font-weight="600" fill="#192c40">75.58</text>
-<text x="794" y="151" font-size="18" font-weight="700" fill="#006c60">5.6×</text>
-<text x="26" y="216" font-size="16" font-weight="400" fill="#192c40">Text generation</text>
-<rect x="191" y="186" width="58.16" height="13" rx="2" fill="#788ca4"/>
-<text x="257.16" y="198" font-size="15" font-weight="600" fill="#192c40">11.10</text>
-<rect x="191" y="203" width="74.93" height="13" rx="2" fill="#b56b18"/>
-<text x="273.93" y="215" font-size="15" font-weight="600" fill="#192c40">14.3</text>
-<rect x="191" y="220" width="86.88" height="13" rx="2" fill="#007e70"/>
-<text x="285.88" y="232" font-size="15" font-weight="600" fill="#192c40">16.58</text>
-<text x="794" y="216" font-size="18" font-weight="700" fill="#006c60">+49%</text>
+<text x="26" y="109" font-size="18" font-weight="700">Qwen3.6-35B-A3B</text>
+<text x="840" y="109" text-anchor="end" font-size="14" fill="#495d70">vs upstream (23 Dec)</text>
+<text x="26" y="151" font-size="16">Prompt processing</text>
+<rect x="191" y="121" width="28.87" height="13" rx="2" fill="#788ca4"/>
+<text x="227.87" y="133" font-size="15" font-weight="600">5.51</text>
+<rect x="191" y="138" width="351.45" height="13" rx="2" fill="#b56b18"/>
+<text x="550.45" y="150" font-size="15" font-weight="600">67.07</text>
+<rect x="191" y="155" width="412.28" height="13" rx="2" fill="#007e70"/>
+<text x="611.28" y="167" font-size="15" font-weight="600">78.68</text>
+<text x="840" y="151" text-anchor="end" font-size="18" font-weight="700" fill="#006c60">14.3×</text>
+<text x="26" y="216" font-size="16">Text generation</text>
+<rect x="191" y="186" width="57.12" height="13" rx="2" fill="#788ca4"/>
+<text x="256.12" y="198" font-size="15" font-weight="600">10.90</text>
+<rect x="191" y="203" width="76.98" height="13" rx="2" fill="#b56b18"/>
+<text x="275.98" y="215" font-size="15" font-weight="600">14.69</text>
+<rect x="191" y="220" width="84.57" height="13" rx="2" fill="#007e70"/>
+<text x="283.57" y="232" font-size="15" font-weight="600">16.14</text>
+<text x="840" y="216" text-anchor="end" font-size="18" font-weight="700" fill="#006c60">+48%</text>
 <path d="M26 257H854" stroke="#d1dae3"/>
-<text x="26" y="282" font-size="18" font-weight="700" fill="#192c40">MiniCPM5-15B-A2.5B</text>
-<text x="727" y="281" font-size="14" font-weight="500" fill="#495d70">vs upstream</text>
-<text x="26" y="316" font-size="16" font-weight="400" fill="#192c40">Prompt processing</text>
-<rect x="191" y="294" width="157.36" height="13" rx="2" fill="#788ca4"/>
-<text x="356.36" y="306" font-size="15" font-weight="600" fill="#192c40">30.03</text>
-<rect x="191" y="311" width="517.19" height="13" rx="2" fill="#007e70"/>
-<text x="716.19" y="323" font-size="15" font-weight="600" fill="#192c40">98.70</text>
-<text x="794" y="316" font-size="18" font-weight="700" fill="#006c60">3.3×</text>
-<text x="26" y="362" font-size="16" font-weight="400" fill="#192c40">Text generation</text>
-<rect x="191" y="340" width="95.73" height="13" rx="2" fill="#788ca4"/>
-<text x="294.73" y="352" font-size="15" font-weight="600" fill="#192c40">18.27</text>
-<rect x="191" y="357" width="104.01" height="13" rx="2" fill="#007e70"/>
-<text x="303.01" y="369" font-size="15" font-weight="600" fill="#192c40">19.85</text>
-<text x="794" y="362" font-size="18" font-weight="700" fill="#006c60">+9%</text>
+<text x="26" y="282" font-size="18" font-weight="700">MiniCPM5-15B-A2.5B</text>
+<text x="840" y="282" text-anchor="end" font-size="14" fill="#495d70">vs upstream (23 Dec)</text>
+<text x="26" y="324" font-size="16">Prompt processing</text>
+<rect x="191" y="294" width="44.96" height="13" rx="2" fill="#788ca4"/>
+<text x="243.96" y="306" font-size="15" font-weight="600">8.58</text>
+<rect x="191" y="311" width="396.51" height="13" rx="2" fill="#b56b18"/>
+<text x="595.51" y="323" font-size="15" font-weight="600">75.67</text>
+<rect x="191" y="328" width="493.82" height="13" rx="2" fill="#007e70"/>
+<text x="692.82" y="340" font-size="15" font-weight="600">94.24</text>
+<text x="840" y="324" text-anchor="end" font-size="18" font-weight="700" fill="#006c60">11.0×</text>
+<text x="26" y="389" font-size="16">Text generation</text>
+<rect x="191" y="359" width="93.22" height="13" rx="2" fill="#788ca4"/>
+<text x="292.22" y="371" font-size="15" font-weight="600">17.79</text>
+<rect x="191" y="376" width="94.42" height="13" rx="2" fill="#b56b18"/>
+<text x="293.42" y="388" font-size="15" font-weight="600">18.02</text>
+<rect x="191" y="393" width="96.26" height="13" rx="2" fill="#007e70"/>
+<text x="295.26" y="405" font-size="15" font-weight="600">18.37</text>
+<text x="840" y="389" text-anchor="end" font-size="18" font-weight="700" fill="#006c60">+3%</text>
 </svg>

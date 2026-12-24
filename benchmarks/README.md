@@ -6,7 +6,7 @@ Common to everything below unless a table says otherwise:
 
 - **Host:** Proxmox VE 9 on the Orion, BIOS 1.3.3 in ACPI mode. The benchmarks ran in an unprivileged LXC with the GPU or VPU device nodes passed through (see [../proxmox/](../proxmox/)).
 - **Load:** the host also runs other, unrelated containers, so none of these runs are on an idle machine. Each table says what else was going on. After 1 December I never had a second model loaded during a benchmark.
-- **Memory:** BIOS default memory rate until 20 December, DDR 6400 after that. Every LLM number here is from before the change. The 23 December VPU runs are after it.
+- **Memory:** BIOS default memory rate until 20 December, DDR 6400 after that. The 23 December LLM and video tests ran at 6400 MT/s.
 - **GPU driver:** CIX kbase r53p0 (built out of tree, see [../gpu/](../gpu/)) with the r54p1 userspace, devfreq pinned to `performance` (1 GHz), `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` pointing at the CIX driver.
 - **CPU runs:** 8 threads pinned to the eight A720 cores (`taskset -c 0,1,6-11`, `-t 8`).
 
@@ -21,6 +21,42 @@ Three sets of numbers from this project turned out to be wrong. They're kept bel
 Every GPU number below that isn't marked was checked with `test-backend-ops` counts (both numbers in `X/Y tests passed` equal, and `Backend Vulkan0: OK`).
 
 ## llama.cpp on the Mali-G720
+
+### 23 December 2026
+
+The chart uses the same Q4_0 file for each model across all three builds. Each figure is the mean of three runs in tokens/s unless marked *. Higher is better. [Raw logs](raw/2026-12-23/)
+
+| Model | Test | CPU | Upstream Vulkan | Mali patch |
+|---|---|---:|---:|---:|
+| Qwen3.6-35B-A3B | 512 prompt tokens | 67.07 | 5.51 | **78.68** |
+| Qwen3.6-35B-A3B | 128 generated tokens | 14.69 | 10.90 | **16.14** |
+| Qwen3.6-35B-A3B | 1,024 prompt tokens at 8k context | 46.12 | 5.01* | **49.61** |
+| MiniCPM5-15B-A2.5B | 512 prompt tokens | 75.67 | 8.58 | **94.24** |
+| MiniCPM5-15B-A2.5B | 128 generated tokens | 18.02 | 17.79 | **18.37** |
+| MiniCPM5-15B-A2.5B | 1,024 prompt tokens at 8k context | **29.27** | 7.04* | 26.76 |
+
+\* One run for each upstream 8k result. All 12 bars in the chart use three runs.
+
+I used Linux 7.3.6-cix4 and llama.cpp [532f04bf6](https://github.com/ggml-org/llama.cpp/commit/532f04bf68004eaa515dc6bce28000dec8f8a065). CPU and upstream Vulkan used the same binary for each model. Both needed a loader fix for Qwen’s reduced draft vocabulary. The patched build (`cab17c89d`) includes [#35184](https://github.com/ggml-org/llama.cpp/pull/35184) and the rebased Mali changes. All three used flash attention. MiniCPM5 uses bartowski’s Q4_0 here, a different file from 19 December.
+
+The [19 December runs](#upstream-master-vs-the-mali-patch-19-december) gave a smaller gap. On Qwen3.6 the patched build went from 75.58 to 78.68 tokens/s on pp512, while upstream Vulkan fell from 13.49 to 5.51. The kernel and memory speed also changed between runs. I haven't isolated the cause yet.
+
+#### Qwen3.6 in llama-server
+
+[workload.py](raw/llama-gpu/workload.py) sends each request once with prompt caching and thinking off. I used a single 32k slot so the long document would fit. The raw logs label the server’s `prompt_ms` as TTFT. It measures prompt processing only.
+
+| Prompt | CPU, production | CPU, 23 Dec | GPU, production |
+|---|---:|---:|---:|
+| 25 tokens | 1.4 s | 1.4 s | 4.7 s |
+| 7,840 tokens | 382.7 s | 131.6 s | 119.7 s |
+| 14,719 tokens | 1,150.6 s | 291.5 s | 269.0 s |
+
+The production build (`7fad8f32e` plus local changes) differs from the chart builds. On the longest prompt, it generated 10.35 tokens/s on the GPU and 6.23 on the CPU. The newer CPU build managed 7.01.
+
+Model SHA-256 hashes from the test host
+
+- `qwen36-v2-d2t64.gguf` — `d5390b5ae7f0c081b07d964fdfff8768d9b3447cec38e1a41424aacdbef5d0b7`
+- `MiniCPM5-15B-A2.5B-Q4_0.gguf` — `61b70d0e2d66b7c03164c2a82e36f419f6266df713696b0c12d2cb5cc73e3af4`
 
 ### Qwen3.6-35B-A3B: CPU vs stock vs patched (2 December)
 
@@ -55,13 +91,13 @@ python3 workload.py      # against llama-server on localhost:8080
 
 | | CPU | GPU, patched |
 |---|---|---|
-| Short chat: time to first token | 1.1 s | 2.5 s |
+| Short chat: prompt processing time | 1.1 s | 2.5 s |
 | Short chat: generation | 12.5 t/s | 13.4 t/s |
-| 8k-token document: time to first token | 389 s | **122 s** |
-| 15k-token document: time to first token | 1214 s | **275 s** |
+| 8k-token document: prompt processing time | 389 s | **122 s** |
+| 15k-token document: prompt processing time | 1214 s | **275 s** |
 | 15k-token document: generation | 7.7 t/s | 9.2 t/s |
 
-Before the flash attention and GDN changes, the same script gave 161 s and 400 s time to first token on the 8k and 15k documents.
+Before the flash attention and GDN changes, the same script gave 161 s and 400 s prompt processing time on the 8k and 15k documents.
 
 ### What each change bought (1 to 3 December)
 

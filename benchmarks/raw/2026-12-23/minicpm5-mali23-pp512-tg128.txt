@@ -1,0 +1,12 @@
+### minicpm5 mali23  bin=/root/b23/bin-llama-mali23  2026-12-23T17:31:12+00:00
+### cmd: llama-bench -m /models/cand/MiniCPM5-15B-A2.5B-Q4_0.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+### load: 4.30 4.42 4.44 1/1520 700339
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: none
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.05 GiB |    15.00 B | Vulkan     |  99 |   1 |           pp512 |         94.24 ± 0.14 |
+| minicpm5_moe ?B Q4_0           |   8.05 GiB |    15.00 B | Vulkan     |  99 |   1 |           tg128 |         18.37 ± 0.06 |
+
+build: cab17c89d (13664)

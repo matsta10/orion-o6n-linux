@@ -1,0 +1,12 @@
+### qwen36 upstream-d2tfix bin=/root/b23/bin-llama-up23-d2tfix (d2t loader fix only) 2026-12-23T20:00:35+00:00
+### cmd:  llama-bench -m /models/qwen36-v2-d2t64.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+### load: 10.42 8.37 6.19 2/1519 1717041
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |   1 |           pp512 |          5.51 ± 0.04 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |   1 |           tg128 |         10.90 ± 0.05 |
+
+build: 532f04bf6 (13662)

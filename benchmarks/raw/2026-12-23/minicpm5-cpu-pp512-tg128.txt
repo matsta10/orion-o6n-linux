@@ -1,0 +1,10 @@
+### minicpm5 cpu  bin=/root/b23/bin-llama-up23  2026-12-23T17:55:45+00:00
+### cmd: taskset -c 0,1,6-11 llama-bench -m /models/cand/MiniCPM5-15B-A2.5B-Q4_0.gguf -ngl 0 -t 8 -fa 1 -p 512 -n 128 -r 3
+### load: 2.67 2.00 2.44 2/1500 776350
+ggml_vulkan: No devices found.
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.05 GiB |    15.00 B | Vulkan     |   0 |       8 |   1 |           pp512 |         75.67 ± 1.83 |
+| minicpm5_moe ?B Q4_0           |   8.05 GiB |    15.00 B | Vulkan     |   0 |       8 |   1 |           tg128 |         18.02 ± 1.95 |
+
+build: 532f04bf6 (13662)

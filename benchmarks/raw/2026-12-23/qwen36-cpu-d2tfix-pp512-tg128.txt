@@ -1,0 +1,10 @@
+### qwen36 cpu-d2tfix bin=/root/b23/bin-llama-up23-d2tfix (d2t loader fix only) 2026-12-23T19:51:50+00:00
+### cmd: taskset -c 0,1,6-11 llama-bench -m /models/qwen36-v2-d2t64.gguf -ngl 0 -t 8 -fa 1 -p 512 -n 128 -r 3
+### load: 3.63 3.93 3.93 1/1506 1689781
+ggml_vulkan: No devices found.
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |   0 |       8 |   1 |           pp512 |         67.07 ± 1.22 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |   0 |       8 |   1 |           tg128 |         14.69 ± 0.69 |
+
+build: 532f04bf6 (13662)

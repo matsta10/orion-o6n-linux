@@ -1,0 +1,8 @@
+### gpu-workload
+### date: 2026-12-23T14:42:52+00:00
+### cmd: llama-server --host 127.0.0.1 --port 8080 -ngl 99 -t 8 -fa on --jinja --cache-ram 0 --chat-template-kwargs {"enable_thinking":false} -m /models/qwen36-v2-d2t64.gguf -ub 1024 -b 1024 -c 32768 --parallel 1 ; python3 workload.py
+### load: 3.65 3.02 2.37 3/1501 104079  MemAvailable: 24548 MiB
+case               prompt tok   TTFT s  pp t/s gen tok  tg t/s  total s
+short chat                 25      4.7     5.4     300   14.58     25.2
+8k doc summary           7840    119.7    65.5     300   12.13    144.4
+15k doc question        14719    269.0    54.7     200   10.35    288.3

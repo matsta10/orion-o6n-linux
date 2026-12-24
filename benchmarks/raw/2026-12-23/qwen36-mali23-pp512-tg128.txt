@@ -1,0 +1,12 @@
+### qwen36 mali23  bin=/root/b23/bin-llama-mali23  2026-12-23T18:54:52+00:00
+### cmd: llama-bench -m /models/qwen36-v2-d2t64.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+### load: 2.36 2.03 3.44 1/1504 958055
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: none
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |   1 |           pp512 |         78.68 ± 0.24 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |   1 |           tg128 |         16.14 ± 0.12 |
+
+build: cab17c89d (13664)

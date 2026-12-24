@@ -53,13 +53,13 @@ Real requests through `llama-server`:
 
 | | CPU | GPU |
 |---|---|---|
-| Short chat: time to first token | 1.1 s | 2.5 s |
+| Short chat: prompt processing time | 1.1 s | 2.5 s |
 | Short chat: generation | 12.5 t/s | 13.4 t/s |
-| 8k-token document: time to first token | 389 s | **122 s** |
-| 15k-token document: time to first token | 1214 s | **275 s** |
+| 8k-token document: prompt processing time | 389 s | **122 s** |
+| 15k-token document: prompt processing time | 1214 s | **275 s** |
 | 15k-token document: generation | 7.7 t/s | 9.2 t/s |
 
-Decode is a tie because both sides hit the same memory ceiling. I measured about 40 GB/s from the CPU and 40 to 49 GB/s from the GPU in clpeak, far below the 96 GB/s on the spec sheet. Decode uses about 25 GB/s of that. The GPU wins on anything with a long prompt.
+The CPU and GPU generated text at similar speeds in this early build. [The 23 December tests](../benchmarks/#23-december-2026) use newer builds and include MiniCPM5.
 
 Use Q4_0 models on the GPU. K-quants barely benefit from any of this.
 
