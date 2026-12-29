@@ -82,11 +82,13 @@ export LD_LIBRARY_PATH=/opt/cixgpu-pro/lib/aarch64-linux-gnu
 
 **Trap:** if you forget them, Vulkan picks whatever else it finds (panvk, or llvmpipe) and llama.cpp runs on that without any warning. With Debian 13's Mesa it may even find no device and quietly use the CPU. You get about 10 t/s and a confusing afternoon. Put them in the systemd unit and in every benchmark script, and check llama.cpp's startup line names the Mali device.
 
-## Switching back to panthor live
+## Switching back to Panthor
 
-Stop everything using the GPU first.
+Reboot when changing GPU drivers. Switching from kbase r54p1 to r53p0 without rebooting caused a kernel panic on my board.
 
-- To kbase: `rmmod panthor; modprobe memory_group_manager protected_memory_allocator mali_kbase` gives `/dev/mali0`.
-- To panthor: `rmmod mali_kbase; modprobe panthor` gives `/dev/dri/renderD128` back.
+1. Stop GPU workloads. If you use [Proxmox](../proxmox/#passthrough), remove the container's `/dev/mali0` mapping before rebooting.
+2. On the host, move `/etc/modprobe.d/cix-kbase.conf` and `/etc/modules-load.d/cix-kbase.conf` out of their directories. Keep them separate as they share a filename.
+3. Run `update-initramfs -u -k "$(uname -r)"` and reboot into that kernel.
+4. Check that `lsmod` lists `panthor`. Use `ls -l /dev/dri/renderD*` to find the render node before passing it through to the container.
 
-I used this while testing. With both config files in place, kbase loads at boot and this isn't needed.
+For Mesa, unset `VK_DRIVER_FILES` and remove the CIX library directory from `LD_LIBRARY_PATH` wherever you set them, including service files.

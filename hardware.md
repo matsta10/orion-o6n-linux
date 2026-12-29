@@ -32,4 +32,4 @@ I haven't tried it. It means patching the firmware by hand, and the author advis
 
 ## NPU
 
-Not tried. From what I read it manages about 24 GB/s with no 4-bit weight path, so it doesn't look useful for LLMs.
+I tested CIX's INT8 models on Linux 7.3.6 with the Zhouyi NPU driver 6.2.0. YOLOv8n detected the same classes as the CPU on both test images. MobileNetV2 returned the same top five labels. I haven't tested an LLM on the NPU.
