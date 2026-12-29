@@ -21,9 +21,9 @@ Memory that the Mali driver maps for the GPU isn't charged to the container's me
 
 What I do about it:
 
-- **One model on the GPU at a time.** Two big GPU processes at once caused every host crash I had.
+- **One model on the GPU at a time.** Loading a second model has crashed the host. Even with only Ornith loaded, the host stalled for hours during a test with four parallel slots.
 - **Wait for memory to come back.** After stopping a GPU process, wait until it has exited and `free` on the host shows the memory again before loading another model. `pkill` followed straight away by a new model load hung the host once.
-- **A watchdog on the host.** `llm-memwd.sh` with `llm-memwd.service` kills `llama-server` when host `MemAvailable` drops below 1 GB (set `LIMIT_MB` to change it). The host has 8 GB of swap as well.
+- **Run the watchdog on the host.** [`llm-memwd.sh`](llm-memwd.sh) subtracts `CmaFree` from `MemAvailable`. During the Ornith stall, about 1.34 GB of the 1.37 GB free was reserved for contiguous allocations. The old watchdog counted it and never triggered. Below 1,000 MiB (`LIMIT_MB`), the script sends `SIGKILL` to **every process named `llama-server` on the host and in its containers**.
 - **Make the LLM server the OOM killer's first choice.** In the container, a systemd drop-in for the server unit:
 
   ```ini
@@ -37,7 +37,9 @@ What I do about it:
 ```sh
 # on the host
 cp llm-memwd.sh /usr/local/bin/ && chmod +x /usr/local/bin/llm-memwd.sh
-cp llm-memwd.service /etc/systemd/system/ && systemctl enable --now llm-memwd
+cp llm-memwd.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable llm-memwd && systemctl restart llm-memwd
 ```
 
 ## Don't start models at boot
