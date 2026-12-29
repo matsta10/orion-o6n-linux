@@ -1,6 +1,6 @@
 # Mali-G720 compute through CIX's mali_kbase
 
-The O6N's GPU is a Mali-G720-Immortalis MC10 (arch 12.8). Under ACPI it shows up as `CIXH5000`, and mainline binds it to panthor. For Vulkan compute, panthor plus Mesa's panvk isn't usable yet (see the main README), so this setup swaps in CIX's closed stack: Arm's GPL kbase kernel driver, built out of tree, plus the r54p1 Vulkan userspace and CSF firmware, which are closed and not in this repo.
+The O6N's GPU is a Mali-G720-Immortalis MC10 (arch 12.8). Under ACPI it shows up as `CIXH5000`. Our [patched kernel](../kernel/) recognises that ID and loads Panthor by default. For Vulkan compute, panthor plus Mesa's panvk isn't usable yet (see the main README), so this setup swaps in CIX's closed stack: Arm's GPL kbase kernel driver, built out of tree, plus the r54p1 Vulkan userspace and CSF firmware, which are closed and not in this repo.
 
 ## What you need
 

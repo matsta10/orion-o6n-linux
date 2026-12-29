@@ -14,6 +14,7 @@ If yours resets under load, check the power supply first.
 
 - Version 1.3.3 (release date 2026-11-23).
 - Device Manager > O/S Hardware Description Selection: **ACPI**. CIX's kernel patches and everything here assume ACPI. The GPU appears as `CIXH5000`.
+- For Debian 13 with Linux 7.0-rc5, [Radxa](https://docs.radxa.com/en/orion/o6n/other-os/debian13) also recommends **Device Manager > Platform Configuration > Compliance Configuration > Enable ACPI SCMI**. I haven't tested whether this affects VPU clock scaling on 7.3.6.
 - Memory Data Rate: set to **6400**. It trained fine and has been stable here.
 - The setup has no CPU voltage or clock options and no power-on-after-loss option.
 
