@@ -39,7 +39,7 @@ The chart uses the same Q4_0 file for each model across all three builds. Each f
 
 I used Linux 7.3.6-cix4 and llama.cpp [532f04bf6](https://github.com/ggml-org/llama.cpp/commit/532f04bf68004eaa515dc6bce28000dec8f8a065). CPU and upstream Vulkan used the same binary for each model. Both needed a loader fix for Qwen’s reduced draft vocabulary. The patched build (`cab17c89d`) includes [#35184](https://github.com/ggml-org/llama.cpp/pull/35184) and the rebased Mali changes. All three used flash attention. MiniCPM5 uses bartowski’s Q4_0 here, a different file from 19 December.
 
-The [19 December runs](#upstream-master-vs-the-mali-patch-19-december) gave a smaller gap. On Qwen3.6 the patched build went from 75.58 to 78.68 tokens/s on pp512, while upstream Vulkan fell from 13.49 to 5.51. The kernel and memory speed also changed between runs. I haven't isolated the cause yet.
+The [19 December runs](#upstream-master-vs-the-mali-patch-19-december) gave a smaller gap. On Qwen3.6 the patched build went from 75.58 to 78.68 tokens/s on pp512, while upstream Vulkan fell from 13.49 to 5.51. The cause was coopmat: the 19 December upstream runs had `GGML_VK_DISABLE_COOPMAT=1` set, and 23 December used the default. On 26 December the same 532f04bf6 binary gave 5.49 tokens/s with coopmat on and 13.67 with it off on Qwen3.6, and 8.61 vs 28.01 on MiniCPM5. Generation didn't change. [Raw logs](raw/2026-12-26-coopmat/).
 
 #### Qwen3.6 in llama-server
 

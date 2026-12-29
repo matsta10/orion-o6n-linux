@@ -1,0 +1,13 @@
+### 2026-12-26T15:10:22+00:00 tree=/root/bisect head= dirty=[]
+### cmd: VK_DRIVER_FILES=/opt/cixgpu-pro/mali_icd.json LD_LIBRARY_PATH=/opt/cixgpu-pro/lib/aarch64-linux-gnu /root/b23/bin-llama-up23-d2tfix/llama-bench -m /models/qwen36-v2-d2t64.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 2
+### load: 2.02 2.11 2.28 1/1519 280498
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |   1 |           pp512 |          5.49 ± 0.00 |
+| qwen35moe 35B.A3B Q4_0         |  19.17 GiB |    35.64 B | Vulkan     |  99 |   1 |           tg128 |         10.93 ± 0.03 |
+
+build: 532f04bf6 (13662)
+### exit=0

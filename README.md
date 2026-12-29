@@ -10,9 +10,17 @@ I found newer drivers and patches scattered across GitHub and the Radxa forums. 
 
 ### llama.cpp
 
+Qwen3.6-35B-A3B Q4_0 on the Mali-G720, 23 December: the patched build processed a 512-token prompt at **78.7 tokens/s** and generated at **16.1 tokens/s**. Upstream Vulkan managed 5.51 and 10.9 tokens/s. These are short-context `llama-bench` numbers. GPU runs set `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` for the CIX driver; the model files and full environment are in the [23 December results](benchmarks/#23-december-2026).
+
+```sh
+llama-bench -m model.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3         # GPU
+llama-bench -m model.gguf -ngl 99 -fa 1 -p 1024 -n 0 -d 8192 -r 3   # GPU, 8k context
+taskset -c 0,1,6-11 llama-bench -m model.gguf -ngl 0 -t 8 -fa 1 -p 512 -n 128 -r 3   # CPU, eight A720 cores
+```
+
 ![Qwen3.6 and MiniCPM5 on the Orion O6N. The patched GPU processed prompts 14.3× and 11.0× faster than the 23 December upstream Vulkan build. Generation improved by 48% and 3%.](benchmarks/orion-benchmarks.svg)
 
-Upstream Vulkan processed Qwen3.6 prompts at 5.51 tokens/s on 23 December, down from [13.49 on 19 December](benchmarks/#upstream-master-vs-the-mali-patch-19-december). That slower baseline accounts for part of the 14.3× gap. I'm still checking why it slowed down.
+The upstream figure is stock llama.cpp with its default cooperative matrix (coopmat) path, which makes MoE prompt processing about 2.5× slower on this Mali. With `GGML_VK_DISABLE_COOPMAT=1` the same upstream build (stock Vulkan code, plus the Qwen loader fix) reaches [13.67 tokens/s on Qwen3.6](benchmarks/raw/2026-12-26-coopmat/), so against that the patched build is about 5.8× faster. The [19 December 13.49](benchmarks/#upstream-master-vs-the-mali-patch-19-december) was measured with coopmat off, not a regression. [Open PR #34771](https://github.com/ggml-org/llama.cpp/pull/34771) tunes coopmat for Mali.
 
 On Qwen3.6, the Mali-G720 processed a 512-token prompt **17% faster than eight Cortex-A720 cores** and generated text **10% faster**. At 8k context the gap narrowed, and the CPU pulled ahead on MiniCPM5. [Results and raw logs](benchmarks/#23-december-2026)
 

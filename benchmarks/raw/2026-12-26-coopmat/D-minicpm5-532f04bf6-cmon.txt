@@ -1,0 +1,13 @@
+### 2026-12-26T15:02:56+00:00 tree=/root/bisect head= dirty=[]
+### cmd: VK_DRIVER_FILES=/opt/cixgpu-pro/mali_icd.json LD_LIBRARY_PATH=/opt/cixgpu-pro/lib/aarch64-linux-gnu /root/b23/bin-llama-up23-d2tfix/llama-bench -m /models/cand/MiniCPM5-15B-A2.5B-Q4_0.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 2
+### load: 2.44 2.42 2.45 1/1515 255504
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Mali-G720-Immortalis (Mali-G720-Immortalis) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp8: 0 | fp4: 0 | warp size: 16 | shared memory: 32768 | int dot: 1 | matrix cores: KHR_coopmat
+ggml_vulkan: codegen: on (shaderc)
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| minicpm5_moe ?B Q4_0           |   8.05 GiB |    15.00 B | Vulkan     |  99 |   1 |           pp512 |          8.61 ± 0.08 |
+| minicpm5_moe ?B Q4_0           |   8.05 GiB |    15.00 B | Vulkan     |  99 |   1 |           tg128 |         17.80 ± 0.00 |
+
+build: 532f04bf6 (13662)
+### exit=0
