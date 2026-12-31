@@ -8,30 +8,26 @@ I combined drivers and patches from GitHub and the Radxa forums on Linux 7.3.6, 
 
 ## Results
 
-### llama.cpp
+### llama.cpp on the Mali-G720
 
-On Qwen3.6-35B-A3B Q4_0, my [new Mali build](llama.cpp/#31-december-build) processed a 512-token prompt **22.6% faster** than my previous build (96.19 vs 78.43 tokens/s). With 8,192 tokens already in context, the gain was **13.2%**. Both builds generated about 17 tokens/s.
+With Debian 13's stock Mesa drivers, llama.cpp fell back to the CPU. With CIX's Vulkan driver I could run Qwen3.6-35B-A3B on the GPU, but it processed a 512-token prompt at just **5.51 tokens/s**. My [patched build](llama.cpp/#31-december-build) reached **96.19 tokens/s**, 43% faster than all eight Cortex-A720 cores. Text generation went from **10.90 to 16.85 tokens/s**, 15% ahead of the CPU.
 
-![Orion O6N GPU benchmarks. Qwen3.6 on the new build led prompt processing at 96.19 tokens/s. Qwen4 TableFree reached 79.45.](benchmarks/qwen-dec31.svg)
+![Qwen3.6 prompt processing in tokens per second. Upstream Vulkan 5.51, CPU 67.07, Mali patch 78.68, Mali with the new Q4_0 kernel 96.19. On MiniCPM5 the Mali patch took Vulkan from 8.58 to 94.24.](benchmarks/orion-progress.svg)
 
-I also fixed a GPU memory spike that could kill `llama-server` on a 64-token prompt. The new Qwen3.6 build completed 448 requests across four slots in a 30-minute soak test. [Results, commands and logs](benchmarks/#31-december-2026)
+The **17.5×** figure compares against upstream Vulkan at its default settings. [Switching off cooperative matrices](benchmarks/raw/2026-12-26-coopmat/) brought upstream to 13.67 tokens/s. The patched build is still **7×** as fast. It uses integer dot products and processes 16 tokens at a time in the Q4_0 expert kernel.
+
+I also fixed a memory spike that could kill `llama-server` on a 64-token prompt. The patched server completed [448 requests across four slots](benchmarks/#memory-and-stability) in 30 minutes.
 
 <details>
-<summary>23 December · CPU, upstream Vulkan and the earlier Mali patch</summary>
+<summary>Long prompts, server timings and how to repeat the tests</summary>
 
-On Qwen3.6 the Mali-G720 beat all eight Cortex-A720 cores by 17% on prompt processing and 10% on generation.
+With 8,192 tokens already in context, Qwen3.6 processed the next 1,024 at 56.49 tokens/s on the GPU and 46.12 on the CPU. On MiniCPM5 the CPU led at that length, 29.27 vs 26.76 tokens/s.
 
-![Patched Vulkan versus upstream on Qwen3.6 and MiniCPM5. Prompt throughput rose 14.3× and 11.0× respectively. Generation rose 48% and 3%.](benchmarks/orion-benchmarks.svg)
-
-The **14.3×** gain in Qwen prompt processing is relative to upstream Vulkan at its default settings (5.51 tokens/s). Disabling cooperative matrices (`GGML_VK_DISABLE_COOPMAT=1`) brought upstream Vulkan to [13.67 tokens/s](benchmarks/raw/2026-12-26-coopmat/). My patch uses integer dot products and processed **5.8×** as many tokens per second as that build.
-
-At 8k context, the GPU’s lead narrowed on Qwen and the CPU pulled ahead on MiniCPM5.
-
-In `llama-server`, the 19 December GPU build took **4 min 29 s** to process 14,719 tokens. The 23 December CPU build took **4 min 52 s**, down from 19 min 11 s on the older build. For a 25-token prompt the CPU was quicker (1.4 s vs 4.7 s). [Server builds and timings](benchmarks/#qwen36-in-llama-server)
+In a [separate server test](benchmarks/#qwen36-in-llama-server) with an earlier GPU build, a 14,719-token document took 4 min 29 s on the GPU and 4 min 52 s on the faster CPU build. The CPU was quicker on a 25-token prompt (1.4 s vs 4.7 s).
 
 [Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. I got roughly twice that in `llama-bench`, though the tests differ.
 
-The upstream build needed a fix to load Qwen. Its Vulkan code was unchanged. The [19 December run](benchmarks/#upstream-master-vs-the-mali-patch-19-december) had cooperative matrices off (13.49 tokens/s), which explains the difference between dates. [Builds, model hashes and raw logs](benchmarks/#23-december-2026)
+I used the same Q4_0 file for each model across builds. Upstream needed a fix to load Qwen. Its Vulkan code was unchanged. See the [CPU and Vulkan baselines](benchmarks/#23-december-2026) and [Q4_0 kernel results](benchmarks/#31-december-2026) for build details and raw logs.
 
 Set `VK_DRIVER_FILES` and `LD_LIBRARY_PATH` as shown in the [GPU guide](gpu/#userspace-in-the-container). Replace `model.gguf` with the path to your model.
 
@@ -42,6 +38,15 @@ taskset -c 0,1,6-11 llama-bench -m model.gguf -ngl 0 -t 8 -fa 1 -p 512 -n 128 -r
 ```
 
 </details>
+
+### Qwen4 TableFree
+
+I kept Qwen3.6 on the Orion. It generated **41% more tokens per second** than Qwen4 TableFree on the [same Mali build](benchmarks/#31-december-2026). I tested both without a draft model.
+
+| Model (tokens/s) | 512-token prompt | 1,024 tokens after 8k | Text generation |
+|---|---:|---:|---:|
+| Qwen3.6-35B-A3B Q4_0 | **96.19** | **56.49** | **16.85** |
+| Qwen4-35B-A3B TableFree (Q8_0 indexer, Q6_K output) | 79.45 | 51.09 | 11.95 |
 
 ### Hardware video
 
@@ -72,7 +77,7 @@ I ran both sets of benchmarks in an unprivileged Debian 13 container on Proxmox 
 | Kernel | Linux 7.3.6 with [89 CIX patches and 15 Armbian patches](kernel/#sources) |
 | GPU compute | Mali-G720 MC10 through CIX's kbase r53p0 (built out of tree) and the r54p1 Vulkan driver |
 | GPU clocks | 1 GHz during benchmarks with the [`performance` governor](gpu/#the-devfreq-governor) |
-| RAM | 32 GB at 6400 MT/s for the 23 December benchmarks |
+| RAM | 32 GB at 6400 MT/s |
 | Display | DP-2 to JetKVM over HDMI via `linlon_dp` and `trilin_dpsub` |
 | Audio | ALSA detects three I2S devices on `cix_sky1`. Playback is untested. |
 | NPU | Tested YOLOv8n and MobileNetV2 with CIX's INT8 models |
@@ -88,7 +93,7 @@ I ran both sets of benchmarks in an unprivileged Debian 13 container on Proxmox 
 <details>
 <summary>PanVK and VPU clock scaling</summary>
 
-On Debian 13 with Mesa 25.0.7, llama.cpp fell back to the CPU. Mesa 26.3.1's PanVK found the G720, but [Qwen3-4B generated just 0.7 tokens/s](benchmarks/#qwen3-4b-panvk-vs-cix-blob-vs-patched-1-december) and I saw Panthor timeouts during prompt processing.
+Mesa 26.3.1's PanVK found the G720, but [Qwen3-4B generated just 0.7 tokens/s](benchmarks/#qwen3-4b-panvk-vs-cix-blob-vs-patched-1-december) and I saw Panthor timeouts during prompt processing.
 
 On ACPI boots the VPU driver loads before the SCMI performance domain is ready, so clock scaling stays off. [Encode speeds](benchmarks/#vpu-dvfs-governors-23-december) matched what I got with the `performance` governor.
 
