@@ -22,9 +22,43 @@ Every GPU number below that isn't marked was checked with `test-backend-ops` cou
 
 ## llama.cpp on the Mali-G720
 
+### 31 December 2026
+
+I ran both builds on the Orion O6N on the same day. Build 13506 (`7fad8f32e` with local changes) was my previous server. Build 13669 (`a0df840d8`) uses the [new Mali patch and settings](../llama.cpp/#31-december-build). I kept the same Qwen3.6 Q4_0 file for both. Qwen4 is TableFree V1, with the hc and indexer weights quantised to Q8_0 and the output layer left at Q6_K.
+
+Each figure below is the mean of three `llama-bench` runs in tokens/s. I used Vulkan with flash attention and no draft model. [Benchmark logs](raw/2026-12-31/)
+
+| Model and build | 512-token prompt | 1,024-token prompt after 8,192 tokens | 128 generated tokens |
+|---|---:|---:|---:|
+| Qwen3.6, 13506 | 78.43 | 49.92 | 16.95 |
+| Qwen3.6, 13669 | 96.19 | 56.49 | 16.85 |
+| Qwen4 TableFree, 13669 | 79.45 | 51.09 | 11.95 |
+
+```sh
+llama-bench -m model.gguf -ngl 99 -fa 1 -r 3 -p 512 -n 128
+llama-bench -m model.gguf -ngl 99 -fa 1 -r 3 -p 1024 -n 0 -d 8192
+```
+
+#### Server requests
+
+I used one 8,192-token slot and set both batch sizes to 512. The first column of speeds averages two requests, an explanation and a shell script. The second measures one request to quote a source. All four configurations passed the arithmetic and tool-call checks.
+
+| Model and build | General generation (tokens/s) | Copying text (tokens/s) |
+|---|---:|---:|
+| [Qwen3.6, 13506](raw/2026-12-31/prod36.srv.txt) | 15.35 | 14.60 |
+| [Qwen3.6, 13669](raw/2026-12-31/new36.srv.txt) | 15.51 | 14.60 |
+| [Qwen4, 13669](raw/2026-12-31/new4.srv.txt) | 11.02 | 10.37 |
+| [Qwen4 with a two-token MTP draft, 13669](raw/2026-12-31/new4mtp.srv.txt) | 12.45 | 13.72 |
+
+#### Memory and stability
+
+On 30 December, a 64-token request on an intermediate Mali build [pushed GPU memory from about 20 to 26 GiB](raw/2026-12-31/30-december-64-tokens.txt). The watchdog killed the server. I traced this to the interaction between the Vulkan expert selection change in [llama.cpp #27332](https://github.com/ggml-org/llama.cpp/pull/27332) and my Mali workgroup settings. The new patch keeps the vector path for up to eight rows and uses the tiled path above that.
+
+Build 13669 passed [1,729 expert and 3,680 standard matrix multiplication tests](raw/2026-12-31/backend-checks.txt). I tested Qwen3.6 with four 8,192-token slots (`-c 32768 --parallel 4 -ub 1024 -b 1024`). All 19 prompt lengths passed, including every length from 56 to 68. I then ran a 30-minute soak with 112 rounds of four concurrent requests. All 448 returned the requested 32 tokens. The lowest sampled host memory available after subtracting free CMA pages was 3,238 MiB. [Request log](raw/2026-12-31/soak.txt) and [two-second memory samples](raw/2026-12-31/soak-memory.txt)
+
 ### 23 December 2026
 
-The chart uses the same Q4_0 file for each model across all three builds. Each figure is the mean of three runs in tokens/s unless marked *. Higher is better. [Raw logs](raw/2026-12-23/)
+The [23 December chart](orion-benchmarks.svg) uses the same Q4_0 file for each model across all three builds. Each figure is the mean of three runs in tokens/s unless marked *. Higher is better. [Raw logs](raw/2026-12-23/)
 
 | Model | Test | CPU | Upstream Vulkan | Mali patch |
 |---|---|---:|---:|---:|

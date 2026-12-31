@@ -1,0 +1,5 @@
+sanity: 439
+tool call: {'name': 'get_weather', 'arguments': '{"city":"Wellington","unit":"c"}'}
+tg single-stream: [15.470415287827986, 15.549151202324397]
+fact-copy tg: 14.6 draft: None None
+JSON {"sanity_439": true, "tool_call": true, "tg": 15.51, "tg_factcopy": 14.6}

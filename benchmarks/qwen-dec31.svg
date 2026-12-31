@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 514" width="880" height="514" font-family="Helvetica Neue,Arial,sans-serif"><title>Qwen on the Orion O6N, 31 December 2026. Tokens per second without draft models.</title><rect width="880" height="514" rx="12" fill="#f6f8fa"/>
+<text x="26" y="37" text-anchor="start" font-size="26" font-weight="700" fill="#192c40">Qwen on the Orion O6N</text>
+<text x="852" y="36" text-anchor="end" font-size="16" font-weight="500" fill="#495d70">31 December 2026</text>
+<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#495d70">Mali-G720   /   llama-bench   /   Tokens per second, higher is better   /   No draft model</text>
+<path d="M26 83H854" stroke="#cdd6df"/>
+<text x="26" y="107" text-anchor="start" font-size="18" font-weight="700" fill="#192c40">512-token prompt</text>
+<text x="26" y="131" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen3.6  ·  previous</text>
+<rect x="227" y="117" width="429.8" height="16" fill="#788ca4" rx="3"/>
+<text x="666.7964000000001" y="131" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">78.43</text>
+<text x="26" y="158" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen3.6  ·  new build</text>
+<rect x="227" y="144" width="527.1" height="16" fill="#00796d" rx="3"/>
+<text x="764.1211999999999" y="158" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">96.19</text>
+<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen4  ·  new build</text>
+<rect x="227" y="171" width="435.4" height="16" fill="#3559ad" rx="3"/>
+<text x="672.386" y="185" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">79.45</text>
+<path d="M26 211H854" stroke="#cdd6df"/>
+<text x="26" y="235" text-anchor="start" font-size="18" font-weight="700" fill="#192c40">1,024-token prompt after 8,192 tokens</text>
+<text x="26" y="259" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen3.6  ·  previous</text>
+<rect x="227" y="245" width="455.9" height="16" fill="#788ca4" rx="3"/>
+<text x="692.9359999999999" y="259" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">49.92</text>
+<text x="26" y="286" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen3.6  ·  new build</text>
+<rect x="227" y="272" width="515.9" height="16" fill="#00796d" rx="3"/>
+<text x="752.942" y="286" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">56.49</text>
+<text x="26" y="313" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen4  ·  new build</text>
+<rect x="227" y="299" width="466.6" height="16" fill="#3559ad" rx="3"/>
+<text x="703.6220000000001" y="313" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">51.09</text>
+<path d="M26 339H854" stroke="#cdd6df"/>
+<text x="26" y="363" text-anchor="start" font-size="18" font-weight="700" fill="#192c40">128-token generation</text>
+<text x="26" y="387" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen3.6  ·  previous</text>
+<rect x="227" y="373" width="516.0" height="16" fill="#788ca4" rx="3"/>
+<text x="753.0333333333333" y="387" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">16.95</text>
+<text x="26" y="414" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen3.6  ·  new build</text>
+<rect x="227" y="400" width="513.0" height="16" fill="#00796d" rx="3"/>
+<text x="749.9888888888889" y="414" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">16.85</text>
+<text x="26" y="441" text-anchor="start" font-size="16" font-weight="400" fill="#192c40">Qwen4  ·  new build</text>
+<rect x="227" y="427" width="363.8" height="16" fill="#3559ad" rx="3"/>
+<text x="600.8111111111111" y="441" text-anchor="start" font-size="16" font-weight="700" fill="#192c40">11.95</text>
+<text x="26" y="490" text-anchor="start" font-size="15" font-weight="400" fill="#495d70">Qwen3.6 Q4_0 and Qwen4 TableFree hcQ8, both 35B-A3B. Each group has its own scale.</text>
+</svg>

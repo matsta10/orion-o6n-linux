@@ -10,20 +10,26 @@ I combined drivers and patches from GitHub and the Radxa forums on Linux 7.3.6, 
 
 ### llama.cpp
 
-With my [llama.cpp patch](llama.cpp/), the Mali-G720 processed a 512-token prompt at **78.7 tokens/s** and generated text at **16.1 tokens/s** on Qwen3.6-35B-A3B Q4_0. That’s **17% faster** than the eight Cortex-A720 cores on the prompt and **10% faster** on generation.
+On Qwen3.6-35B-A3B Q4_0, my [new Mali build](llama.cpp/#31-december-build) processed a 512-token prompt **22.6% faster** than my previous build (96.19 vs 78.43 tokens/s). With 8,192 tokens already in context, the gain was **13.2%**. Both builds generated about 17 tokens/s.
+
+![Orion O6N GPU benchmarks. Qwen3.6 on the new build led prompt processing at 96.19 tokens/s. Qwen4 TableFree reached 79.45.](benchmarks/qwen-dec31.svg)
+
+I also fixed a GPU memory spike that could kill `llama-server` on a 64-token prompt. The new Qwen3.6 build completed 448 requests across four slots in a 30-minute soak test. [Results, commands and logs](benchmarks/#31-december-2026)
+
+<details>
+<summary>23 December · CPU, upstream Vulkan and the earlier Mali patch</summary>
+
+On Qwen3.6 the Mali-G720 beat all eight Cortex-A720 cores by 17% on prompt processing and 10% on generation.
 
 ![Patched Vulkan versus upstream on Qwen3.6 and MiniCPM5. Prompt throughput rose 14.3× and 11.0× respectively. Generation rose 48% and 3%.](benchmarks/orion-benchmarks.svg)
 
-The chart’s **14.3×** compares Qwen prompt speeds with default Vulkan (5.51 tokens/s). Disabling cooperative matrices (`GGML_VK_DISABLE_COOPMAT=1`) brought upstream Vulkan to [13.67 tokens/s](benchmarks/raw/2026-12-26-coopmat/). My patch uses integer dot products and processed **5.8×** as many tokens per second as that build.
+The **14.3×** gain in Qwen prompt processing is relative to upstream Vulkan at its default settings (5.51 tokens/s). Disabling cooperative matrices (`GGML_VK_DISABLE_COOPMAT=1`) brought upstream Vulkan to [13.67 tokens/s](benchmarks/raw/2026-12-26-coopmat/). My patch uses integer dot products and processed **5.8×** as many tokens per second as that build.
 
 At 8k context, the GPU’s lead narrowed on Qwen and the CPU pulled ahead on MiniCPM5.
 
-In `llama-server`, my production GPU build took **4 min 29 s** to process 14,719 tokens. The 23 December CPU build took **4 min 52 s**, down from 19 min 11 s on the older build. For a 25-token prompt the CPU was quicker (1.4 s vs 4.7 s). [Server builds and timings](benchmarks/#qwen36-in-llama-server)
+In `llama-server`, the 19 December GPU build took **4 min 29 s** to process 14,719 tokens. The 23 December CPU build took **4 min 52 s**, down from 19 min 11 s on the older build. For a 25-token prompt the CPU was quicker (1.4 s vs 4.7 s). [Server builds and timings](benchmarks/#qwen36-in-llama-server)
 
 [Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. I got roughly twice that in `llama-bench`, though the tests differ.
-
-<details>
-<summary>Run the 23 December benchmarks</summary>
 
 The upstream build needed a fix to load Qwen. Its Vulkan code was unchanged. The [19 December run](benchmarks/#upstream-master-vs-the-mali-patch-19-december) had cooperative matrices off (13.49 tokens/s), which explains the difference between dates. [Builds, model hashes and raw logs](benchmarks/#23-december-2026)
 
@@ -104,7 +110,7 @@ On ACPI boots the VPU driver loads before the SCMI performance domain is ready, 
 
 ## Upstream
 
-The llama.cpp maintainers [merged my Mali optimisation](https://github.com/ggml-org/llama.cpp/pull/33704). The [local patch](llama.cpp/) targets a November 2026 build. On newer revisions, drop the `mmvq_mode` change and rebase the rest. [PR #34771](https://github.com/ggml-org/llama.cpp/pull/34771) tunes cooperative matrices on Mali.
+The llama.cpp maintainers [merged my Mali optimisation](https://github.com/ggml-org/llama.cpp/pull/33704). [PR #34771](https://github.com/ggml-org/llama.cpp/pull/34771) tunes cooperative matrices on Mali.
 
 [CIX's mainline roadmap](https://github.com/cixtech/linux-mainline/wiki) lists the VPU under “Won't do”, so this build uses the out-of-tree [amvx driver](vpu/).
 
@@ -127,4 +133,4 @@ I [submitted the amvx unload fix](https://github.com/cixtech/cix_opensource__vpu
 
 ## Licence
 
-The kernel module patches (`gpu/kbase-7.3-fixes.patch`, `vpu/amvx-rmmod-guard.patch`) are GPL-2.0, like the drivers they patch. The kernel configs in `kernel/` are under the kernel's GPL-2.0. `llama.cpp/mali-g720.patch` is MIT, like llama.cpp. Everything else (scripts, service files, docs) is MIT, see `LICENSE`.
+The kernel module patches (`gpu/kbase-7.3-fixes.patch`, `vpu/amvx-rmmod-guard.patch`) are GPL-2.0, like the drivers they patch. The kernel configs in `kernel/` are under the kernel's GPL-2.0. The llama.cpp patches are MIT, like llama.cpp. Everything else (scripts, service files, docs) is MIT, see `LICENSE`.

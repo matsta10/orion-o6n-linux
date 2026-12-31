@@ -1,0 +1,9 @@
+MUL_MAT_ID, default
+  1729/1729 tests passed
+  Backend Vulkan0: OK
+MUL_MAT_ID, variant 4 with gate-up fusion disabled
+  1729/1729 tests passed
+  Backend Vulkan0: OK
+MUL_MAT
+  3680/3680 tests passed
+  Backend Vulkan0: OK

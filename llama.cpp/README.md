@@ -1,10 +1,46 @@
 # llama.cpp on the Mali-G720 (Vulkan)
 
+## 31 December build
+
+I use [mali-g720-dec31.patch](mali-g720-dec31.patch) with [llama.cpp 532f04bf6](https://github.com/ggml-org/llama.cpp/commit/532f04bf68004eaa515dc6bce28000dec8f8a065) and CIX's r54p1 Vulkan driver. This patch includes the earlier Mali changes, the new Q4_0 expert kernel, the memory fix, a Qwen loader fix and Alan Diaz’s [server scheduling change](https://github.com/ggml-org/llama.cpp/pull/35184). Apply it once to a clean checkout.
+
+Set up the [GPU libraries](../gpu/#userspace-in-the-container) first. I used `glslc` from Shaderc with support for `GL_EXT_integer_dot_product`. Adjust the compiler and patch paths to match your installation.
+
+```sh
+git clone https://github.com/ggml-org/llama.cpp
+cd llama.cpp
+git checkout --detach 532f04bf68004eaa515dc6bce28000dec8f8a065
+git apply /path/to/orion-o6n-linux/llama.cpp/mali-g720-dec31.patch
+cmake -B build-vk -DGGML_VULKAN=ON -DBUILD_SHARED_LIBS=OFF \
+  -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF \
+  -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 \
+  -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF \
+  -DVulkan_GLSLC_EXECUTABLE=/opt/shaderc/bin/glslc
+cmake --build build-vk -j6 --target llama-bench llama-server test-backend-ops
+```
+
+These are the settings I used for the [31 December tests](../benchmarks/#31-december-2026). Set them in the shell or service that starts llama.cpp. Replace `model.gguf` with your model file.
+
+```sh
+export VK_DRIVER_FILES=/opt/cixgpu-pro/mali_icd.json
+export LD_LIBRARY_PATH=/opt/cixgpu-pro/lib/aarch64-linux-gnu
+export GGML_VK_MALI_MMID_REG=4
+export GGML_VK_DISABLE_MOE_GATEUP_FUSION=1
+export PATH="$PWD/build-vk/bin:$PATH"
+llama-bench -m model.gguf -ngl 99 -fa 1 -p 512 -n 128 -r 3
+```
+
+Variant 4 processes 16 tokens at a time in the Q4_0 expert kernel. The second switch keeps the gate and up projections separate. Leave `GGML_VK_MALI_MMV_ID_MAX` unset so the memory fix keeps the eight-row limit. The patch disables cooperative matrices on Mali by default.
+
+My local build ID was `a0df840d8`. A patched checkout may report the upstream ID instead. I verified that applying the patch recreates Git tree `ae66b3db5284f65cc3ea61ef45f2c16284da3bf8`.
+
+## Earlier November patch
+
 `mali-g720.patch` tunes llama.cpp's Vulkan backend for Arm Mali (vendor id `0x13B5`) on CIX's r54p1 driver. Every change is behind a vendor check, so other GPUs are unaffected. It's the same patch as in my [gist](https://gist.github.com/matsta10/1bcaa24bad97b84d1170442a03f5a3aa), plus two later additions: a per-shape workgroup size for the decode matvec (about +1%), and an opt-in `llama-quant.cpp` switch described at the end.
 
 The patch is against llama.cpp master from late November 2026. Part of it is upstream now: [#33704](https://github.com/ggml-org/llama.cpp/pull/33704) (merged 8 December 2026) prefers the dequant matvec path over MMVQ on Mali, so on a newer master drop the `mmvq_mode` hunk and expect to rebase the rest by hand.
 
-## Build
+### Building the earlier patch
 
 In a container or host with the GPU set up as in `gpu/`:
 
