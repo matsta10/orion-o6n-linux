@@ -16,7 +16,7 @@ With Debian 13's stock Mesa drivers, llama.cpp fell back to the CPU. With CIX's 
 
 The **17.5×** figure compares against upstream Vulkan at its default settings. [Switching off cooperative matrices](benchmarks/raw/2026-12-26-coopmat/) brought upstream to 13.67 tokens/s. The patched build is still **7×** as fast. It uses integer dot products and processes 16 tokens at a time in the Q4_0 expert kernel.
 
-I kept Qwen3.6 on the Orion. It generated **41% more tokens per second** than [Qwen4 TableFree on the same build](benchmarks/#31-december-2026).
+Both [Qwen4 TableFree models](benchmarks/#31-december-2026) use Q4_0. Changing just the output layer from Q6_K to Q4_0 lifted generation from 11.95 to 12.91 tokens/s. I kept Qwen3.6 on the Orion because it still generated **31% more tokens per second**.
 
 I also fixed a memory spike that could kill `llama-server` on a 64-token prompt. The patched server completed [448 requests across four slots](benchmarks/#memory-and-stability) in 30 minutes.
 

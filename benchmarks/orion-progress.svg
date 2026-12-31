@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="572" viewBox="0 0 940 572" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="601" viewBox="0 0 940 601" font-family="Helvetica Neue,Arial,sans-serif" fill="#192c40">
 <title>Orion O6N llama.cpp benchmarks for Qwen3.6, Qwen4 TableFree and MiniCPM5</title>
-<rect width="940" height="572" rx="12" fill="#f6f8fa"/>
+<rect width="940" height="601" rx="12" fill="#f6f8fa"/>
 <text x="24" y="38" font-size="25" font-weight="700" fill="#192c40" text-anchor="start">llama.cpp on the Orion O6N</text>
 <text x="914" y="37" font-size="17" font-weight="500" fill="#495d70" text-anchor="end">Q4_0   /   Tokens per second</text>
 <text x="210" y="78" font-size="18" font-weight="700" fill="#192c40" text-anchor="start">Prompt processing</text>
@@ -44,40 +44,48 @@
 <text x="457" y="285" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">11.3×</text>
 <text x="704" y="285" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">+55%</text>
 <path d="M24 306H916" stroke="#cdd6df"/>
-<text x="24" y="333" font-size="18" font-weight="700" fill="#192c40" text-anchor="start">Qwen4-35B-A3B TableFree</text>
-<text x="24" y="361" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">Mali · Q6_K output</text>
+<text x="24" y="333" font-size="18" font-weight="700" fill="#192c40" text-anchor="start">Qwen4-35B-A3B TableFree · Q4_0</text>
+<text x="914" y="333" font-size="15" font-weight="400" fill="#495d70" text-anchor="end">Mali-G720   /   Q8_0 hc and indexer weights</text>
+<text x="24" y="361" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">Q6_K output layer</text>
 <rect x="210" y="347" width="134.27" height="16" rx="3" fill="#00594f"/>
 <text x="350.27" y="361" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">79.45</text>
 <rect x="457" y="347" width="140.50" height="16" rx="3" fill="#00594f"/>
 <text x="603.5" y="361" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">51.09</text>
 <rect x="704" y="347" width="100.98" height="16" rx="3" fill="#00594f"/>
 <text x="810.98" y="361" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">11.95</text>
-<path d="M24 387H916" stroke="#cdd6df"/>
-<text x="24" y="414" font-size="18" font-weight="700" fill="#192c40" text-anchor="start">MiniCPM5-15B-A2.5B</text>
-<text x="24" y="442" font-size="16" font-weight="400" fill="#192c40" text-anchor="start">Upstream Vulkan</text>
-<rect x="210" y="428" width="14.50" height="16" rx="3" fill="#788ca4"/>
-<text x="230.5" y="442" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">8.58</text>
-<rect x="457" y="428" width="19.36" height="16" rx="3" fill="#788ca4"/>
-<text x="482.36" y="442" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">7.04*</text>
-<rect x="704" y="428" width="150.33" height="16" rx="3" fill="#788ca4"/>
-<text x="860.33" y="442" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">17.79</text>
-<text x="24" y="471" font-size="16" font-weight="400" fill="#192c40" text-anchor="start">CPU (8 × A720)</text>
-<rect x="210" y="457" width="127.88" height="16" rx="3" fill="#b56b18"/>
-<text x="343.88" y="471" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">75.67</text>
-<rect x="457" y="457" width="80.49" height="16" rx="3" fill="#b56b18"/>
-<text x="543.49" y="471" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">29.27</text>
-<rect x="704" y="457" width="152.27" height="16" rx="3" fill="#b56b18"/>
-<text x="862.27" y="471" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">18.02</text>
-<text x="24" y="500" font-size="16" font-weight="400" fill="#192c40" text-anchor="start">Mali patch</text>
-<rect x="210" y="486" width="159.27" height="16" rx="3" fill="#399d96"/>
-<text x="375.27" y="500" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">94.24</text>
-<rect x="457" y="486" width="73.59" height="16" rx="3" fill="#399d96"/>
-<text x="536.59" y="500" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">26.76</text>
-<rect x="704" y="486" width="155.23" height="16" rx="3" fill="#399d96"/>
-<text x="865.23" y="500" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">18.37</text>
-<text x="24" y="529" font-size="15" font-weight="500" fill="#495d70" text-anchor="start">vs upstream Vulkan</text>
-<text x="210" y="529" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">11.0×</text>
-<text x="457" y="529" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">3.8×</text>
-<text x="704" y="529" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">+3%</text>
-<text x="24" y="559" font-size="15" font-weight="400" fill="#495d70" text-anchor="start">* One run for upstream Vulkan at 8k context. All other figures average three runs. No draft models.</text>
+<text x="24" y="390" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">Q4_0 output layer</text>
+<rect x="210" y="376" width="134.17" height="16" rx="3" fill="#00594f"/>
+<text x="350.17" y="390" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">79.39</text>
+<rect x="457" y="376" width="140.33" height="16" rx="3" fill="#00594f"/>
+<text x="603.33" y="390" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">51.03</text>
+<rect x="704" y="376" width="109.09" height="16" rx="3" fill="#00594f"/>
+<text x="819.09" y="390" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">12.91</text>
+<path d="M24 416H916" stroke="#cdd6df"/>
+<text x="24" y="443" font-size="18" font-weight="700" fill="#192c40" text-anchor="start">MiniCPM5-15B-A2.5B</text>
+<text x="24" y="471" font-size="16" font-weight="400" fill="#192c40" text-anchor="start">Upstream Vulkan</text>
+<rect x="210" y="457" width="14.50" height="16" rx="3" fill="#788ca4"/>
+<text x="230.5" y="471" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">8.58</text>
+<rect x="457" y="457" width="19.36" height="16" rx="3" fill="#788ca4"/>
+<text x="482.36" y="471" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">7.04*</text>
+<rect x="704" y="457" width="150.33" height="16" rx="3" fill="#788ca4"/>
+<text x="860.33" y="471" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">17.79</text>
+<text x="24" y="500" font-size="16" font-weight="400" fill="#192c40" text-anchor="start">CPU (8 × A720)</text>
+<rect x="210" y="486" width="127.88" height="16" rx="3" fill="#b56b18"/>
+<text x="343.88" y="500" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">75.67</text>
+<rect x="457" y="486" width="80.49" height="16" rx="3" fill="#b56b18"/>
+<text x="543.49" y="500" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">29.27</text>
+<rect x="704" y="486" width="152.27" height="16" rx="3" fill="#b56b18"/>
+<text x="862.27" y="500" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">18.02</text>
+<text x="24" y="529" font-size="16" font-weight="400" fill="#192c40" text-anchor="start">Mali patch</text>
+<rect x="210" y="515" width="159.27" height="16" rx="3" fill="#399d96"/>
+<text x="375.27" y="529" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">94.24</text>
+<rect x="457" y="515" width="73.59" height="16" rx="3" fill="#399d96"/>
+<text x="536.59" y="529" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">26.76</text>
+<rect x="704" y="515" width="155.23" height="16" rx="3" fill="#399d96"/>
+<text x="865.23" y="529" font-size="16" font-weight="600" fill="#192c40" text-anchor="start">18.37</text>
+<text x="24" y="558" font-size="15" font-weight="500" fill="#495d70" text-anchor="start">vs upstream Vulkan</text>
+<text x="210" y="558" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">11.0×</text>
+<text x="457" y="558" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">3.8×</text>
+<text x="704" y="558" font-size="17" font-weight="700" fill="#006c60" text-anchor="start">+3%</text>
+<text x="24" y="588" font-size="15" font-weight="400" fill="#495d70" text-anchor="start">* One run for upstream Vulkan at 8k context. All other figures average three runs. No draft models.</text>
 </svg>

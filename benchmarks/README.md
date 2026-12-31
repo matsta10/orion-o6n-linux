@@ -24,7 +24,7 @@ Every GPU number below that isn't marked was checked with `test-backend-ops` cou
 
 ### 31 December 2026
 
-I ran both builds on the Orion O6N on the same day. Build 13506 (`7fad8f32e` with local changes) was my previous server. Build 13669 (`a0df840d8`) uses the [new Mali patch and settings](../llama.cpp/#31-december-build). I kept the same Qwen3.6 Q4_0 file for both. Qwen4 is TableFree V1, with the hc and indexer weights quantised to Q8_0 and the output layer left at Q6_K.
+I ran both builds on the Orion O6N on the same day. Build 13506 (`7fad8f32e` with local changes) was my previous server. Build 13669 (`a0df840d8`) uses the [new Mali patch and settings](../llama.cpp/#31-december-build). I kept the same Qwen3.6 Q4_0 file for both. Both Qwen4 runs used TableFree Q4_0 with Q8_0 hc and indexer weights. In the first file, only `output.weight` uses Q6_K. For the second I quantised the original BF16 `lm_head.weight` directly to Q4_0 with llama.cpp’s `quantize_row_q4_0_ref`. I checked that the other 874 tensors were byte-for-byte identical.
 
 Each figure below is the mean of three `llama-bench` runs in tokens/s. I used Vulkan with flash attention and no draft model. [Benchmark logs](raw/2026-12-31/)
 
@@ -32,7 +32,8 @@ Each figure below is the mean of three `llama-bench` runs in tokens/s. I used Vu
 |---|---:|---:|---:|
 | Qwen3.6, 13506 | 78.43 | 49.92 | 16.95 |
 | Qwen3.6, 13669 | 96.19 | 56.49 | 16.85 |
-| Qwen4 TableFree, 13669 | 79.45 | 51.09 | 11.95 |
+| Qwen4 TableFree, Q6_K output, 13669 | 79.45 | 51.09 | 11.95 |
+| Qwen4 TableFree, Q4_0 output, 13669 | [79.39](raw/2026-12-31/directshort.txt) | [51.03](raw/2026-12-31/directlong.txt) | 12.91 |
 
 ```sh
 llama-bench -m model.gguf -ngl 99 -fa 1 -r 3 -p 512 -n 128
@@ -41,14 +42,28 @@ llama-bench -m model.gguf -ngl 99 -fa 1 -r 3 -p 1024 -n 0 -d 8192
 
 #### Server requests
 
-I used one 8,192-token slot and set both batch sizes to 512. The first column of speeds averages two requests, an explanation and a shell script. The second measures one request to quote a source. All four configurations passed the arithmetic and tool-call checks.
+I used one 8,192-token slot and set both batch sizes to 512. The first column of speeds averages two requests, an explanation and a shell script. The second measures one request to quote a source. All six configurations passed the arithmetic and tool-call checks.
 
 | Model and build | General generation (tokens/s) | Copying text (tokens/s) |
 |---|---:|---:|
 | [Qwen3.6, 13506](raw/2026-12-31/prod36.srv.txt) | 15.35 | 14.60 |
 | [Qwen3.6, 13669](raw/2026-12-31/new36.srv.txt) | 15.51 | 14.60 |
-| [Qwen4, 13669](raw/2026-12-31/new4.srv.txt) | 11.02 | 10.37 |
-| [Qwen4 with a two-token MTP draft, 13669](raw/2026-12-31/new4mtp.srv.txt) | 12.45 | 13.72 |
+| [Qwen4, Q6_K output, 13669](raw/2026-12-31/new4.srv.txt) | 11.02 | 10.37 |
+| [Qwen4, Q6_K output, two-token MTP draft, 13669](raw/2026-12-31/new4mtp.srv.txt) | 12.45 | 13.72 |
+| [Qwen4, Q4_0 output, 13669](raw/2026-12-31/direct.srv.txt) | 11.82 | 11.04 |
+| [Qwen4, Q4_0 output, two-token MTP draft, 13669](raw/2026-12-31/directmtp.srv.txt) | 13.43 | 13.89 |
+
+#### TableFree output layer
+
+I compared each variant with the original TableFree GGUF on 12 chunks of 512 WikiText-2 tokens. Lower perplexity is better. The last column shows how often each variant predicted the same next token as the original. This small sample tells us how much the predictions changed. It can't tell us which model gives better answers in chat.
+
+| Output layer | Perplexity change | Same top prediction |
+|---|---:|---:|
+| [Q6_K unchanged](raw/2026-12-31/v1-ppl.txt) | +0.08% | 96.3% |
+| [Q6_K converted to Q4_0](raw/2026-12-31/v3-ppl.txt) | +2.64% | 89.7% |
+| BF16 converted directly to Q4_0 | +2.15% | 88.5% |
+
+The direct conversion hit a time limit after [seven chunks](raw/2026-12-31/ppl.txt). I ran the [remaining five](raw/2026-12-31/remainder.txt) against the corresponding saved predictions. Each chunk scored 255 positions. I weighted the two log perplexity ratios and agreement rates by chunk count, then exponentiated the combined log ratio.
 
 #### Memory and stability
 
