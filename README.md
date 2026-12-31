@@ -12,16 +12,16 @@ I combined drivers and patches from GitHub and the Radxa forums on Linux 7.3.6, 
 
 With Debian 13's stock Mesa drivers, llama.cpp fell back to the CPU. With CIX's Vulkan driver I could run Qwen3.6-35B-A3B on the GPU, but it processed a 512-token prompt at just **5.51 tokens/s**. My [patched build](llama.cpp/#31-december-build) reached **96.19 tokens/s**, 43% faster than all eight Cortex-A720 cores. Text generation went from **10.90 to 16.85 tokens/s**, 15% ahead of the CPU.
 
-![Qwen3.6 prompt processing in tokens per second. Upstream Vulkan 5.51, CPU 67.07, Mali patch 78.68, Mali with the new Q4_0 kernel 96.19. On MiniCPM5 the Mali patch took Vulkan from 8.58 to 94.24.](benchmarks/orion-progress.svg)
+![Qwen3.6, Qwen4 TableFree and MiniCPM5 on the Orion O6N. Qwen3.6 led prompt processing at 96.19 tokens/s. Qwen4 reached 79.45 and MiniCPM5 reached 94.24.](benchmarks/orion-progress.svg)
 
 The **17.5×** figure compares against upstream Vulkan at its default settings. [Switching off cooperative matrices](benchmarks/raw/2026-12-26-coopmat/) brought upstream to 13.67 tokens/s. The patched build is still **7×** as fast. It uses integer dot products and processes 16 tokens at a time in the Q4_0 expert kernel.
+
+I kept Qwen3.6 on the Orion. It generated **41% more tokens per second** than [Qwen4 TableFree on the same build](benchmarks/#31-december-2026).
 
 I also fixed a memory spike that could kill `llama-server` on a 64-token prompt. The patched server completed [448 requests across four slots](benchmarks/#memory-and-stability) in 30 minutes.
 
 <details>
 <summary>Long prompts, server timings and how to repeat the tests</summary>
-
-With 8,192 tokens already in context, Qwen3.6 processed the next 1,024 at 56.49 tokens/s on the GPU and 46.12 on the CPU. On MiniCPM5 the CPU led at that length, 29.27 vs 26.76 tokens/s.
 
 In a [separate server test](benchmarks/#qwen36-in-llama-server) with an earlier GPU build, a 14,719-token document took 4 min 29 s on the GPU and 4 min 52 s on the faster CPU build. The CPU was quicker on a 25-token prompt (1.4 s vs 4.7 s).
 
@@ -38,15 +38,6 @@ taskset -c 0,1,6-11 llama-bench -m model.gguf -ngl 0 -t 8 -fa 1 -p 512 -n 128 -r
 ```
 
 </details>
-
-### Qwen4 TableFree
-
-I kept Qwen3.6 on the Orion. It generated **41% more tokens per second** than Qwen4 TableFree on the [same Mali build](benchmarks/#31-december-2026). I tested both without a draft model.
-
-| Model (tokens/s) | 512-token prompt | 1,024 tokens after 8k | Text generation |
-|---|---:|---:|---:|
-| Qwen3.6-35B-A3B Q4_0 | **96.19** | **56.49** | **16.85** |
-| Qwen4-35B-A3B TableFree (Q8_0 indexer, Q6_K output) | 79.45 | 51.09 | 11.95 |
 
 ### Hardware video
 
