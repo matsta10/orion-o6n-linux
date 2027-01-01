@@ -23,6 +23,8 @@ I also fixed a memory spike that could kill `llama-server` on a 64-token prompt.
 <details>
 <summary>Long prompts, server timings and how to repeat the tests</summary>
 
+I normally use four slots of 8,192 tokens each. With all 32,768 tokens in one slot, [a 32,736-token prompt and a 16-token reply](benchmarks/#context-and-concurrency) took 13 min 18 s. When I split the context between two clients, their simultaneous 16k requests took about 9½ minutes each.
+
 In a [separate server test](benchmarks/#qwen36-in-llama-server) with an earlier GPU build, a 14,719-token document took 4 min 29 s on the GPU and 4 min 52 s on the faster CPU build. The CPU was quicker on a 25-token prompt (1.4 s vs 4.7 s).
 
 [Boiling Steam](https://boilingsteam.com/radxa-orion-o6n-review/) saw 8–9 tokens/s in Vulkan chat. I got roughly twice that in `llama-bench`, though the tests differ.
@@ -55,6 +57,8 @@ I compared CIX's FFmpeg 7.1.2 and stock driver with [patched FFmpeg master and a
 | HEVC decode, 4K | 198 | 225 | **+14%** |
 
 CIX's build transcoded 4K HEVC to H.264 at 69 fps but added four rows of pixels (3840×2164). The patched build kept the original 3840×2160 at **87 fps** and finished all 30 runs without aborting.
+
+I ran [three simultaneous transcodes](vpu/#concurrent-transcodes) of the same one-minute 1080p50 clip from 10-bit HEVC to H.264. All three finished in **28.25 seconds** and each output decoded to 3,000 frames.
 
 CIX enabled B-frames by default and scored slightly higher on [1080p H.264 encode quality](vpu/).
 

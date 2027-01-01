@@ -1,0 +1,12 @@
+av1 (0, 0.215) 373248000
+av1 frames 1920x1080 120 120 120
+concurrent 1 0.569 [(0, 0.568)]
+mp1-0 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_frames': '120'}
+concurrent 2 0.87 [(0, 0.869), (0, 0.868)]
+mp2-0 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_frames': '120'}
+mp2-1 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_frames': '120'}
+concurrent 3 1.369 [(0, 1.369), (0, 1.318), (0, 1.368)]
+mp3-0 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_frames': '120'}
+mp3-1 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_frames': '120'}
+mp3-2 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_frames': '120'}
+remux (0, 0.216) {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_frames': '120'}

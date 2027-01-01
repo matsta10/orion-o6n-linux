@@ -1,0 +1,36 @@
+qwen-none-article
+article       4/4    788 tok    57.3s
+TOTAL qwen-none-article: 4/4  tokens 788  wall 57s
+qwen-none-audit
+onpage_audit  6/6    638 tok    48.8s
+kw_cluster    5/5    266 tok    18.9s
+faq_schema    5/5    327 tok    22.6s
+TOTAL qwen-none-audit: 16/16  tokens 1231  wall 90s
+qwen-none-brief
+draft_brief   4/9   1471 tok   113.3s  {'meta<=155': False, '700-1200_words': False, '1-2_cryptsy_links': False, 'faq_3_h3': False, 'digit_paras_linked': False}
+TOTAL qwen-none-brief: 4/9  tokens 1471  wall 113s
+qwen-none-claims0
+claim_verify  3/6    141 tok    33.2s  {'c0_par_verdict': False, 'c1_par_verdict': False, 'c2_par_verdict': False} 0/3 0/3
+TOTAL qwen-none-claims0: 3/6  tokens 141  wall 33s
+qwen-none-claims3
+claim_verify  4/6    109 tok    34.9s  {'c1_par_verdict': False, 'c2_par_verdict': False} 1/3 1/3
+TOTAL qwen-none-claims3: 4/6  tokens 109  wall 35s
+qwen-none-claims6
+claim_verify  6/6    144 tok    37.6s   3/3 3/3
+TOTAL qwen-none-claims6: 6/6  tokens 144  wall 38s
+qwen-none-claims9
+claim_verify  6/6    145 tok    35.8s   3/3 3/3
+TOTAL qwen-none-claims9: 6/6  tokens 145  wall 36s
+qwen-none-fix
+fact_fix      10/10   1964 tok   180.2s
+TOTAL qwen-none-fix: 10/10  tokens 1964  wall 180s
+qwen-none-search
+gsc_striking  1/3    208 tok    31.9s  {'exact_set': False, 'exact_order': False}
+gsc_analysis  3/3     45 tok     5.7s
+titles_constraints 7/7     49 tok     4.4s
+TOTAL qwen-none-search: 11/13  tokens 302  wall 42s
+qwen-none-tech
+tech_diagnosis 8/8   1014 tok    75.7s
+agent_tools   4/4    491 tok    40.7s
+meta_json     5/5     71 tok     6.4s
+TOTAL qwen-none-tech: 17/17  tokens 1576  wall 123s

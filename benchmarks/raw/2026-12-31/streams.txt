@@ -1,0 +1,16 @@
+input 0 0.918 {'codec_name': 'hevc', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p10le', 'level': 123, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_packets': '3000'}
+concurrent 1 9.092 [(0, 9.091)]
+long1-0 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_packets': '3000'}
+long1-0 (0, 2.725) 3000
+concurrent 2 19.364 [(0, 19.364), (0, 19.313)]
+long2-0 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_packets': '3000'}
+long2-0 (0, 2.671) 3000
+long2-1 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_packets': '3000'}
+long2-1 (0, 2.672) 3000
+concurrent 3 28.245 [(0, 28.195), (0, 28.244), (0, 28.244)]
+long3-0 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_packets': '3000'}
+long3-0 (0, 2.672) 3000
+long3-1 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_packets': '3000'}
+long3-1 (0, 2.671) 3000
+long3-2 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'color_range': 'tv', 'color_space': 'bt709', 'color_transfer': 'bt709', 'color_primaries': 'bt709', 'nb_read_packets': '3000'}
+long3-2 (0, 2.72) 3000

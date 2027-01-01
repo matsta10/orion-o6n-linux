@@ -1,0 +1,18 @@
+hevc-1080-30-auto-base 0 0.217 {'codec_name': 'hevc', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 30, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-1080-30-auto-patched 0 0.164 {'codec_name': 'hevc', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 120, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-1080-60-auto-patched 0 0.166 {'codec_name': 'hevc', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 123, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-2160-30-auto-base 0 1.273 {'codec_name': 'hevc', 'width': 3840, 'height': 2160, 'pix_fmt': 'yuv420p', 'level': 30, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-2160-30-auto-patched 0 0.518 {'codec_name': 'hevc', 'width': 3840, 'height': 2160, 'pix_fmt': 'yuv420p', 'level': 150, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-2160-60-auto-patched 0 0.518 {'codec_name': 'hevc', 'width': 3840, 'height': 2160, 'pix_fmt': 'yuv420p', 'level': 153, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-1080-30-123-patched 0 0.165 {'codec_name': 'hevc', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 123, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-1080-30-150-patched 0 0.165 {'codec_name': 'hevc', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 150, 'color_range': 'tv', 'nb_read_frames': '24'}
+hevc-1080-30-99-patched 234 0.064 {'codec_name': 'hevc', 'width': 0, 'height': 0, 'level': -99}
+h264-1080-30-auto-base 0 0.164 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 40, 'nb_read_frames': '24'}
+h264-1080-30-auto-patched 0 0.116 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 40, 'nb_read_frames': '24'}
+h264-1080-60-auto-patched 0 0.166 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 42, 'nb_read_frames': '24'}
+h264-2160-30-auto-base 0 0.466 {'codec_name': 'h264', 'width': 3840, 'height': 2160, 'pix_fmt': 'yuv420p', 'level': 51, 'nb_read_frames': '24'}
+h264-2160-30-auto-patched 0 0.617 {'codec_name': 'h264', 'width': 3840, 'height': 2160, 'pix_fmt': 'yuv420p', 'level': 51, 'nb_read_frames': '24'}
+h264-2160-60-auto-patched 0 0.367 {'codec_name': 'h264', 'width': 3840, 'height': 2160, 'pix_fmt': 'yuv420p', 'level': 52, 'nb_read_frames': '24'}
+h264-1080-30-41-patched 0 0.216 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 41, 'nb_read_frames': '24'}
+h264-1080-30-50-patched 0 0.165 {'codec_name': 'h264', 'width': 1920, 'height': 1080, 'pix_fmt': 'yuv420p', 'level': 50, 'nb_read_frames': '24'}
+h264-1080-30-99-patched 234 0.064 {'codec_name': 'h264', 'width': 0, 'height': 0, 'level': -99}

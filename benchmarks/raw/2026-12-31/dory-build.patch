@@ -1,0 +1,35 @@
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+index 127a846..3f269fe 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -340,7 +340,7 @@ using compile_count_guard = std::unique_ptr<uint32_t, decltype(&decrement_compil
+ compile_count_guard acquire_compile_slot() {
+     // wait until fewer than N compiles are in progress.
+     // 16 is an arbitrary limit, the goal is to avoid "failed to create pipe" errors.
+-    uint32_t N = std::max(1u, std::min(16u, std::thread::hardware_concurrency()));
++    uint32_t N = std::max(1u, std::min(4u, std::thread::hardware_concurrency()));
+     std::unique_lock<std::mutex> guard(compile_count_mutex);
+     compile_count_cond.wait(guard, [N] { return compile_count < N; });
+     compile_count++;
+diff --git a/tools/llama-bench/llama-bench.cpp b/tools/llama-bench/llama-bench.cpp
+index 981599d..77e5b09 100644
+--- a/tools/llama-bench/llama-bench.cpp
++++ b/tools/llama-bench/llama-bench.cpp
+@@ -1212,6 +1212,17 @@ struct cmd_params_instance {
+ 
+     llama_model_params to_llama_mparams() const {
+         llama_model_params mparams = llama_model_default_params();
++        if (const char * loops = getenv("GYM_LOOPS")) {
++            static llama_model_kv_override kv[3] = {};
++            kv[0].tag = LLAMA_KV_OVERRIDE_TYPE_INT;
++            strcpy(kv[0].key, "dory2.num_loops");
++            kv[0].val_i64 = atoi(loops);
++            kv[1].tag = LLAMA_KV_OVERRIDE_TYPE_STR;
++            strcpy(kv[1].key, "dory2.recurrent_kv_cache_mode");
++            strcpy(kv[1].val_str, "per_loop");
++            mparams.kv_overrides = kv;
++            fprintf(stderr, "Dory loops %s per_loop\n", loops);
++        }
+ 
+         mparams.n_gpu_layers = n_gpu_layers;
+         if (!devices.empty()) {

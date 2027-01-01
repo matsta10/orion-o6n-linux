@@ -1,0 +1,2 @@
+0.37.100.523 I slot print_timing: id  0 | task 0 | prompt eval time =    6631.52 ms /   202 tokens (   32.83 ms per token,    30.46 tokens per second)
+0.41.446.916 I slot print_timing: id  1 | task 47 | prompt eval time =    1318.06 ms /    66 tokens (   19.97 ms per token,    50.07 tokens per second)

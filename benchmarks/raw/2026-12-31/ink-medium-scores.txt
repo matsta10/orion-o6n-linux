@@ -1,0 +1,36 @@
+ink-medium-article
+article       3/4   1507 tok   371.0s  {'400-650_words': False}
+TOTAL ink-medium-article: 3/4  tokens 1507  wall 371s
+ink-medium-audit
+onpage_audit  6/6   3061 tok   757.9s
+kw_cluster    5/5    736 tok   185.0s
+faq_schema    5/5    733 tok   181.5s
+TOTAL ink-medium-audit: 16/16  tokens 4530  wall 1124s
+ink-medium-brief
+draft_brief   0/1      0 tok     0.0s  timed out
+TOTAL ink-medium-brief: 0/1  tokens 0  wall 0s
+ink-medium-claims0
+claim_verify  6/6   1217 tok   402.5s   3/3 3/3
+TOTAL ink-medium-claims0: 6/6  tokens 1217  wall 403s
+ink-medium-claims3
+claim_verify  5/6    987 tok   355.5s  {'c1_par_verdict': False} 2/3 2/3
+TOTAL ink-medium-claims3: 5/6  tokens 987  wall 356s
+ink-medium-claims6
+claim_verify  6/6    809 tok   299.4s   3/3 3/3
+TOTAL ink-medium-claims6: 6/6  tokens 809  wall 299s
+ink-medium-claims9
+claim_verify  5/6   1537 tok   511.5s  {'c0_sup_verdict': False} 2/3 2/3
+TOTAL ink-medium-claims9: 5/6  tokens 1537  wall 511s
+ink-medium-fix
+fact_fix      0/1      0 tok     0.0s  Remote end closed connection without response
+TOTAL ink-medium-fix: 0/1  tokens 0  wall 0s
+ink-medium-search
+gsc_striking  3/3    903 tok   308.2s
+gsc_analysis  3/3    378 tok   103.6s
+titles_constraints 7/7   1040 tok   254.3s
+TOTAL ink-medium-search: 13/13  tokens 2321  wall 666s
+ink-medium-tech
+tech_diagnosis 8/8   1681 tok   430.3s
+agent_tools   4/4    993 tok   288.9s
+meta_json     5/5   1068 tok   268.6s
+TOTAL ink-medium-tech: 17/17  tokens 3742  wall 988s

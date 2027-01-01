@@ -2,7 +2,7 @@
 
 The VPU needs CIX's out-of-tree `amvx` driver (GPL-2.0) and its firmware (`.fwb` files, closed).
 
-The short version: build the driver from CIX's upstream `cix_mainline_dev` branch with gonciarz's patches plus the ones in `driver-patches/`, and use FFmpeg master with the patches in `ffmpeg-patches/`. That combination is faster than CIX's own FFmpeg build and correct in every test I ran. CIX's FFmpeg only works with the unpatched driver.
+Build the driver from CIX's upstream `cix_mainline_dev` branch with gonciarz's patches plus the ones in `driver-patches/`, and use FFmpeg master with the patches in `ffmpeg-patches/`. That combination was faster for both H.264 and HEVC encoding. CIX's FFmpeg only works with the unpatched driver.
 
 ## Mainline FFmpeg vs CIX's FFmpeg
 
@@ -39,19 +39,48 @@ On top of `cix_mainline_dev` (51d1ec0), [gonciarz's series](https://github.com/g
 
 ### FFmpeg patches (`ffmpeg-patches/`)
 
-Against FFmpeg master (2f9b44c128), made with `git format-patch`. Not submitted upstream yet.
+I tested these four patches against FFmpeg master (`2f9b44c128`) and submitted them in [FFmpeg PR #27168](https://code.ffmpeg.org/FFmpeg/FFmpeg/pulls/27168).
 
 1. `avcodec/v4l2_fmt: add P010`.
 2. `avcodec/v4l2_context: prefer a raw format with the requested bit depth`, so 10-bit streams decode to P010 instead of NV12.
 3. `avcodec/v4l2_context: reinit the capture queue when its layout changes`, which also fixes the odd-width failures with an unpatched driver.
 4. `avcodec/v4l2_m2m_dec: queue a pending packet instead of returning EAGAIN`, which fixes "Assertion pkt failed" aborts during hardware transcodes (4 in 15 runs before, none in 30 after).
 
+### Encoder levels
+
+The driver labelled both 1080p30 and 4K30 HEVC as level 1. My [encoder patch](v4l2-levels.patch) estimates the level from resolution, frame rate and bitrate. I tested it on top of the four decoder patches in local build `3289340a11`. It’s separate from PR #27168.
+
+Apply the patch with `git apply` in the FFmpeg tree. To override the automatic level, use `-level:v 123` for HEVC 4.1 or `-level:v 41` for H.264 4.1.
+
+| Automatic level at 8 Mb/s | 1080p30 | 1080p60 | 4K30 | 4K60 |
+|---|---:|---:|---:|---:|
+| HEVC | 4 | 4.1 | 5 | 5.1 |
+| H.264 | 4 | 4.2 | 5.1 | 5.2 |
+
+I checked [the stream headers and decoded frame counts](../benchmarks/raw/2026-12-31/levels.txt). The H.264 defaults at 1080p30 and 4K30 were already correct. These tests don't establish full level compliance.
+
+### Concurrent transcodes
+
+I encoded 120 frames of the 8-bit [Crowd Run](https://media.xiph.org/video/derf/) clip at 1080p50. I used FFmpeg to decode [VP9 and 10-bit HEVC](../benchmarks/raw/2026-12-31/clips.txt) and CIX’s `mvx_decoder` for [AV1](../benchmarks/raw/2026-12-31/retry.txt). Every frame matched the software decoder’s output.
+
+I repeated the HEVC clip 25 times to make a minute of video, then ran separate FFmpeg processes with the level patch. The VPU decoded HEVC and encoded H.264 at 8 Mb/s. A software filter converted P010 to NV12.
+
+| Simultaneous MP4 outputs | Time to finish all outputs |
+|---:|---:|
+| 1 | 9.09 s |
+| 2 | 19.36 s |
+| 3 | 28.25 s |
+
+Each output [decoded to 3,000 frames](../benchmarks/raw/2026-12-31/streams.txt). I ran each case once, without audio, subtitles or a media server.
+
+FFmpeg [hung while writing the Matroska header](../benchmarks/raw/2026-12-31/trans1-0-excerpt.txt). On the short clip, [writing MP4 first worked](../benchmarks/raw/2026-12-31/retry.txt). I then ran `ffmpeg -i input.mp4 -c copy output.mkv`.
+
 ### Still missing
 
-- No B-frames, rate-control mode, constant QP or HEVC profile and level options in the mainline v4l2m2m encoder.
-- The driver writes HEVC level 1 into every stream (CIX's FFmpeg too), and loses the end-of-stream signal when no output buffer is queued, so ffmpeg can hang after an encoder error.
+- No B-frames, rate-control mode, constant QP or HEVC profile options in the mainline v4l2m2m encoder.
+- The driver loses the end-of-stream signal when no output buffer is queued, so ffmpeg can hang after an encoder error.
 - No zero-copy path in mainline FFmpeg for this decoder.
-- VP9 decode through `vp9_v4l2m2m` is bit-exact. The hardware decodes AV1 too (see the VA-API section below), but FFmpeg has no `av1_v4l2m2m` decoder.
+- This FFmpeg build has no `av1_v4l2m2m` decoder.
 - 10-bit encode and the VP8, MPEG-2 and JPEG paths are untested.
 
 The 1084-line height padding some people see comes from Chromium changes in the ncz-os copy of the driver, not from CIX's upstream source. A driver built from upstream decodes at 1080.
@@ -208,4 +237,4 @@ That module (their patches plus the guard) builds against 7.3.6. I tested it on 
 | Debian ffmpeg encode | PSNR 9.3 dB (garbage) | PSNR 44.8 / 45.2 dB |
 | Debian ffmpeg decode | bit-exact | bit-exact |
 
-So if you encode with CIX's FFmpeg, as I do, stay on the stock module plus the guard patch. If you only use Debian's ffmpeg, GStreamer or a browser, gonciarz's patches are the better choice. The single-buffer-formats change is the one that matters either way.
+The single-buffer-formats change determines which FFmpeg build you can use. Keep the stock buffer layout for CIX’s FFmpeg and use the patched layout for mainline FFmpeg.

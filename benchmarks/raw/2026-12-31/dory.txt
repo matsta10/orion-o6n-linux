@@ -1,0 +1,64 @@
+dory-1-cpu-retry-speed.log
+Dory loops 1 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | ------------ | --------------: | -------------------: |
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           pp512 |          1.61 ± 0.00 |
+Dory loops 1 per_loop
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           tg128 |          1.18 ± 0.00 |
+build: c7a2009 (1)
+dory-1-gpu-speed.log
+Dory loops 1 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           pp512 |          5.10 ± 0.00 |
+Dory loops 1 per_loop
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           tg128 |          3.42 ± 0.00 |
+build: c7a2009 (1)
+dory-2-cpu-speed.log
+Dory loops 2 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | ------------ | --------------: | -------------------: |
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           pp512 |          1.11 ± 0.00 |
+Dory loops 2 per_loop
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           tg128 |          0.75 ± 0.00 |
+build: c7a2009 (1)
+dory-2-gpu-speed.log
+Dory loops 2 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           pp512 |          3.47 ± 0.00 |
+Dory loops 2 per_loop
+| dory2 4B BF16                  |   7.67 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           tg128 |          2.40 ± 0.00 |
+build: c7a2009 (1)
+q4-1-cpu-speed.log
+Dory loops 1 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | ------------ | --------------: | -------------------: |
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           pp512 |         87.78 ± 0.00 |
+Dory loops 1 per_loop
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           tg128 |         10.53 ± 0.00 |
+build: c7a2009 (1)
+q4-1-gpu-speed.log
+Dory loops 1 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           pp512 |          5.16 ± 0.00 |
+Dory loops 1 per_loop
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           tg128 |          5.33 ± 0.00 |
+build: c7a2009 (1)
+q4-2-cpu-speed.log
+Dory loops 2 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa | dev          |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | ------------ | --------------: | -------------------: |
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           pp512 |         59.67 ± 0.00 |
+Dory loops 2 per_loop
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |   0 |       8 |   1 | none         |           tg128 |          8.35 ± 0.00 |
+build: c7a2009 (1)
+q4-2-gpu-speed.log
+Dory loops 2 per_loop
+| model                          |       size |     params | backend    | ngl | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --: | --------------: | -------------------: |
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           pp512 |          3.53 ± 0.00 |
+Dory loops 2 per_loop
+| dory2 4B Q4_0                  |   2.26 GiB |     4.12 B | Vulkan     |  99 |       8 |   1 |           tg128 |          3.63 ± 0.00 |
+build: c7a2009 (1)

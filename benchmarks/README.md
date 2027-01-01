@@ -71,6 +71,36 @@ On 30 December, a 64-token request on an intermediate Mali build [pushed GPU mem
 
 Build 13669 passed [1,729 expert and 3,680 standard matrix multiplication tests](raw/2026-12-31/backend-checks.txt). I tested Qwen3.6 with four 8,192-token slots (`-c 32768 --parallel 4 -ub 1024 -b 1024`). All 19 prompt lengths passed, including every length from 56 to 68. I then ran a 30-minute soak with 112 rounds of four concurrent requests. All 448 returned the requested 32 tokens. The lowest sampled host memory available after subtracting free CMA pages was 3,238 MiB. [Request log](raw/2026-12-31/soak.txt) and [two-second memory samples](raw/2026-12-31/soak-memory.txt)
 
+The original 66-token title prompt scored 7/7 [alone and with a warm cache](raw/2026-12-31/spike.txt). I [restarted the server](raw/2026-12-31/cold.txt) and got 7/7 again. The [timings](raw/2026-12-31/cold-excerpt.txt) confirm it processed all 66 tokens.
+
+#### Context and concurrency
+
+I ran Qwen3.6 Q4_0 on build `a0df840d8` with a 32,768-token context. For the two-client tests I split the context evenly and started both requests together. Each request used a fresh prompt and generated 16 tokens.
+
+| Prompt tokens per client | [One client](raw/2026-12-31/one.txt) | [Two clients](raw/2026-12-31/two.txt), time for each |
+|---:|---:|---:|
+| 4,096 | 55 s | 109 s and 111 s |
+| 8,192 | 113 s | 230 s and 231 s |
+| 16,352 | — | 563 s and 568 s |
+| 16,384 | 282 s | — |
+| 32,736 | 798 s | — |
+
+Two 16k requests took about as long together as they would have taken one after the other. I ran each case once. Some shorter two-client runs overlapped with model downloads. I filled the context by repeating a passage, so I couldn’t judge how well the model recalled details.
+
+#### Dory and Inkling
+
+**Nemotron Labs Dory 2.0 4B** ran faster on the eight Cortex-A720 cores at Q4_0. At one loop the CPU processed 87.78 prompt tokens/s and generated 10.53 tokens/s. Vulkan managed 5.16 and 5.33 respectively. The CPU also won at two loops. I used [shan18’s fork](https://github.com/shan18/llama.cpp/commit/c7a2009584dce855eb7dece379010e89f1ceb521) with a [patch to set the loop count](raw/2026-12-31/dory-build.patch). [All eight runs, including BF16](raw/2026-12-31/dory.txt).
+
+**Inkling 2 Mini IQ4_NL** averaged [20.93 prompt and 4.46 generated tokens/s](raw/2026-12-31/ink-low-short.log.txt) on Vulkan. I also ran a set of SEO tasks once per configuration with one 16k slot, 512-token batches and temperature 0.2. At low effort, Inkling scored 9/9 on the writing brief against Qwen’s 4/9. It took 8½ times as long to finish the suite.
+
+| Model and reasoning setting | SEO score | Total request time |
+|---|---:|---:|
+| [Qwen3.6 Q4_0, off](raw/2026-12-31/qwen-none-scores.txt) | 81/93 | 12 min 27 s |
+| [Inkling, low](raw/2026-12-31/ink-low-scores.txt) | 89/93 | 1 h 45 min 19 s |
+| [Inkling, medium](raw/2026-12-31/ink-medium-scores.txt) | 71/93 | Incomplete |
+
+At medium effort the [watchdog stopped the server](raw/2026-12-31/ink-stop.txt) with 589 MiB of usable memory left during article corrections. The writing brief timed out. The scorer records each error as 0/1. I counted them as 0/10 and 0/9 to keep the same weights across runs.
+
 ### 23 December 2026
 
 The [23 December chart](orion-benchmarks.svg) uses the same Q4_0 file for each model across all three builds. Each figure is the mean of three runs in tokens/s unless marked *. Higher is better. [Raw logs](raw/2026-12-23/)

@@ -1,0 +1,9 @@
+2026-12-31T13:13:05 START cold ['/root/b23/bin-mb-pf-fix/llama-server', '--host', '127.0.0.1', '--port', '8090', '-ngl', '99', '-t', '8', '-fa', 'on', '--jinja', '--cache-ram', '0', '--chat-template-kwargs', '{"enable_thinking":false}', '-m', '/models/qwen36-v2-d2t64.gguf', '--alias', 'qwen3.6-35b-a3b', '-ub', '1024', '-b', '1024', '-c', '32768', '--parallel', '4', '--cont-batching']
+2026-12-31T13:13:31 cold (5787, 20523)
+gsc_analysis  3/3     45 tok    11.0s
+titles_constraints 7/7     48 tok     4.3s
+TOTAL gym31-cold: 10/10  tokens 93  wall 15s
+2026-12-31T13:13:47 after cold (4770, 21015)
+2026-12-31T13:13:49 restoring
+2026-12-31T13:14:24 PROD_RESTORED 439
+2026-12-31T13:14:24 PASS cold

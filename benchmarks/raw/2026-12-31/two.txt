@@ -1,0 +1,14 @@
+2026-12-31T12:22:09 START two ['/root/b23/bin-mb-pf-fix/llama-server', '--host', '127.0.0.1', '--port', '8090', '-ngl', '99', '-t', '8', '-fa', 'on', '--jinja', '--cache-ram', '0', '--chat-template-kwargs', '{"enable_thinking":false}', '-m', '/models/qwen36-v2-d2t64.gguf', '--alias', 'qwen3.6-35b-a3b', '-ub', '1024', '-b', '1024', '-c', '32768', '--parallel', '2', '--cont-batching']
+2026-12-31T12:22:37 slots [16384, 16384]
+2026-12-31T12:22:37 request 4096 2 (5803, 20428)
+2026-12-31T12:24:26 sample 4096 0 109.12 {'cache_n': 0, 'prompt_n': 4096, 'prompt_ms': 67953.326, 'prompt_per_token_ms': 16.59016748046875, 'prompt_per_second': 60.27666695814124, 'predicted_n': 16, 'predicted_ms': 31387.404, 'predicted_per_token_ms': 2092.4936, 'predicted_per_second': 0.47789871376428583} (4855, 20944)
+2026-12-31T12:24:28 sample 4096 1 111.01 {'cache_n': 0, 'prompt_n': 4096, 'prompt_ms': 107684.46, 'prompt_per_token_ms': 26.2901513671875, 'prompt_per_second': 38.0370575290065, 'predicted_n': 16, 'predicted_ms': 3315.167, 'predicted_per_token_ms': 221.01113333333333, 'predicted_per_second': 4.524658938750296} (4866, 20944)
+2026-12-31T12:24:28 request 8192 2 (4866, 20944)
+2026-12-31T12:28:18 sample 8192 0 230.26 {'cache_n': 0, 'prompt_n': 8192, 'prompt_ms': 124336.349, 'prompt_per_token_ms': 15.177776977539063, 'prompt_per_second': 65.88580142400674, 'predicted_n': 16, 'predicted_ms': 105921.373, 'predicted_per_token_ms': 7061.424866666667, 'predicted_per_second': 0.1416144785056742} (4303, 21451)
+2026-12-31T12:28:19 sample 8192 1 231.03 {'cache_n': 0, 'prompt_n': 8192, 'prompt_ms': 134139.15, 'prompt_per_token_ms': 16.374407958984374, 'prompt_per_second': 61.07091031961959, 'predicted_n': 16, 'predicted_ms': 1570.18, 'predicted_per_token_ms': 104.67866666666667, 'predicted_per_second': 9.553044873836122} (4552, 20974)
+2026-12-31T12:28:19 request 16352 2 (4552, 20974)
+2026-12-31T12:37:42 sample 16352 0 562.99 {'cache_n': 0, 'prompt_n': 16352, 'prompt_ms': 292344.207, 'prompt_per_token_ms': 17.8781926981409, 'prompt_per_second': 55.93406542172392, 'predicted_n': 16, 'predicted_ms': 270636.006, 'predicted_per_token_ms': 18042.4004, 'predicted_per_second': 0.055424997662727855} (4542, 21422)
+2026-12-31T12:37:47 sample 16352 1 568.04 {'cache_n': 0, 'prompt_n': 16352, 'prompt_ms': 356769.376, 'prompt_per_token_ms': 21.81808806262231, 'prompt_per_second': 45.83353028596267, 'predicted_n': 16, 'predicted_ms': 1464.481, 'predicted_per_token_ms': 97.63206666666666, 'predicted_per_second': 10.242536434409187} (4919, 20975)
+2026-12-31T12:37:49 restoring
+2026-12-31T12:38:25 PROD_RESTORED 439
+2026-12-31T12:38:25 PASS two

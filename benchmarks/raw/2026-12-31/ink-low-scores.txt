@@ -1,0 +1,36 @@
+ink-low-article
+article       3/4   1360 tok   334.3s  {'400-650_words': False}
+TOTAL ink-low-article: 3/4  tokens 1360  wall 334s
+ink-low-audit
+onpage_audit  6/6    950 tok   242.6s
+kw_cluster    5/5    670 tok   168.8s
+faq_schema    5/5    539 tok   135.0s
+TOTAL ink-low-audit: 16/16  tokens 2159  wall 546s
+ink-low-brief
+draft_brief   9/9   5938 tok  1523.8s
+TOTAL ink-low-brief: 9/9  tokens 5938  wall 1524s
+ink-low-claims0
+claim_verify  6/6    867 tok   334.2s   3/3 3/3
+TOTAL ink-low-claims0: 6/6  tokens 867  wall 334s
+ink-low-claims3
+claim_verify  5/6    554 tok   275.0s  {'c1_par_verdict': False} 2/3 1/3
+TOTAL ink-low-claims3: 5/6  tokens 554  wall 275s
+ink-low-claims6
+claim_verify  6/6    826 tok   320.8s   3/3 3/3
+TOTAL ink-low-claims6: 6/6  tokens 826  wall 321s
+ink-low-claims9
+claim_verify  4/6    956 tok   361.8s  {'c0_sup_verdict': False, 'c1_sup_verdict': False} 1/3 1/3
+TOTAL ink-low-claims9: 4/6  tokens 956  wall 362s
+ink-low-fix
+fact_fix      10/10   4677 tok  1376.8s
+TOTAL ink-low-fix: 10/10  tokens 4677  wall 1377s
+ink-low-search
+gsc_striking  3/3    934 tok   309.1s
+gsc_analysis  3/3    356 tok    97.1s
+titles_constraints 7/7    749 tok   183.4s
+TOTAL ink-low-search: 13/13  tokens 2039  wall 590s
+ink-low-tech
+tech_diagnosis 8/8   1217 tok   319.4s
+agent_tools   4/4    531 tok   178.2s
+meta_json     5/5    611 tok   158.7s
+TOTAL ink-low-tech: 17/17  tokens 2359  wall 656s
